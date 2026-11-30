@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-23T13:14:19.600Z",
+  "generatedAt": "2026-11-30T13:59:42.206Z",
   "totalPapers": 26260,
   "yearStart": 2023,
   "yearEnd": 2026,
@@ -309,54 +309,54 @@
   ],
   "topCategories": [
     {
-      "topic": "LLMs & Foundation Models",
-      "count": 4252,
-      "share": 0.1619192688499619
+      "topic": "Other / General Methods",
+      "count": 5592,
+      "share": 0.21294744859101294
     },
     {
-      "topic": "Evaluation & Benchmarks",
-      "count": 3280,
-      "share": 0.12490479817212491
+      "topic": "LLMs & Foundation Models",
+      "count": 5440,
+      "share": 0.20715917745620716
     },
     {
       "topic": "Reasoning & Planning",
-      "count": 2758,
-      "share": 0.10502665651180502
+      "count": 1983,
+      "share": 0.07551408987052552
     },
     {
       "topic": "Retrieval & Knowledge",
-      "count": 2181,
-      "share": 0.08305407463823306
+      "count": 1920,
+      "share": 0.07311500380807312
     },
     {
-      "topic": "Alignment, Safety & Trust",
-      "count": 2009,
-      "share": 0.07650418888042651
-    },
-    {
-      "topic": "Core NLP Tasks",
-      "count": 1986,
-      "share": 0.07562833206397562
-    },
-    {
-      "topic": "Efficient AI & Systems",
-      "count": 1709,
-      "share": 0.06507996953541507
-    },
-    {
-      "topic": "Agents & Tool Use",
-      "count": 1436,
-      "share": 0.05468392993145468
+      "topic": "Evaluation & Benchmarks",
+      "count": 1773,
+      "share": 0.06751713632901751
     },
     {
       "topic": "Multimodal & Vision-Language",
-      "count": 1356,
-      "share": 0.05163747143945164
+      "count": 1524,
+      "share": 0.058035034272658034
     },
     {
-      "topic": "Interpretability & Analysis",
-      "count": 862,
-      "share": 0.032825590251332824
+      "topic": "Core NLP Tasks",
+      "count": 1498,
+      "share": 0.05704493526275704
+    },
+    {
+      "topic": "Agents & Tool Use",
+      "count": 1350,
+      "share": 0.05140898705255141
+    },
+    {
+      "topic": "Alignment, Safety & Trust",
+      "count": 1238,
+      "share": 0.04714394516374715
+    },
+    {
+      "topic": "Efficient AI & Systems",
+      "count": 1130,
+      "share": 0.043031226199543034
     }
   ]
 }
