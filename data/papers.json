@@ -38808,7 +38808,7 @@
       "Fitsum Gaim",
       "Wonsuk Yang",
       "Hancheol Park",
-      "Jong Park"
+      "Jong C. Park"
     ],
     "year": 2023,
     "conference": "acl",
@@ -81001,7 +81001,7 @@
     "title": "Have LLM s Advanced Enough? A Challenging Problem Solving Benchmark For Large Language Models",
     "authors": [
       "Daman Arora",
-      "Himanshu Singh",
+      "Himanshu Gaurav Singh",
       "Mausam"
     ],
     "year": 2023,
@@ -269059,13 +269059,13 @@
     "id": "2025.acl-long.1232",
     "title": "Library-Like Behavior In Language Models is Enhanced by Self-Referencing Causal Cycles",
     "authors": [
-      "Munachiso S Nwadike",
+      "Munachiso Nwadike",
       "Zangir Iklassov",
       "Toluwani Aremu",
       "Tatsuya Hiraoka",
       "Benjamin Heinzerling",
       "Velibor Bojkovic",
-      "Hilal AlQuabeh",
+      "Hilal Alquabeh",
       "Martin Takáč"
     ],
     "year": 2025,
@@ -287420,7 +287420,7 @@
       "Ife Adebara",
       "Hawau Olamide Toyin",
       "Nahom Tesfu Ghebremichael",
-      "AbdelRahim A. Elmadany",
+      "AbdelRahim Elmadany",
       "Muhammad Abdul-Mageed"
     ],
     "year": 2025,
@@ -363050,7 +363050,7 @@
     "id": "2025.emnlp-main.559",
     "title": "Voice of a Continent: Mapping A frica’s Speech Technology Frontier",
     "authors": [
-      "AbdelRahim A. Elmadany",
+      "AbdelRahim Elmadany",
       "Sang Yun Kwon",
       "Hawau Olamide Toyin",
       "Alcides Alcoba Inciarte",
@@ -393624,7 +393624,7 @@
     "title": "A rab Voices: Mapping Standard and Dialectal A rabic Speech Technology",
     "authors": [
       "Peter Sullivan",
-      "AbdelRahim A. Elmadany",
+      "AbdelRahim Elmadany",
       "Alcides Alcoba Inciarte",
       "Muhammad Abdul-Mageed"
     ],
@@ -504132,7 +504132,7 @@
     "title": "AFROSCOPE : A Framework for Studying the Linguistic Landscape of A frica",
     "authors": [
       "Sang Yun Kwon",
-      "AbdelRahim A. Elmadany",
+      "AbdelRahim Elmadany",
       "Muhammad Abdul-Mageed"
     ],
     "year": 2026,
@@ -545528,7 +545528,7 @@
     "title": "S afe B ranch: Branch-Pair Safety Alignment for Embodied Agents",
     "authors": [
       "Hyunse Lee",
-      "Jiwoo Jung",
+      "Jiwoo Jeong",
       "Haneul Lee",
       "Kyochul Jang",
       "Youngjae Yu",
@@ -600763,9 +600763,9 @@
       "Chaitanya Animesh",
       "Leda Sari",
       "Chaitanya Narisetty",
-      "Austin R Matthews",
+      "Austin R. Matthews",
       "Bohan Yu",
-      "Ramesh L Thulasiram"
+      "Ramesh L. Thulasiram"
     ],
     "year": 2026,
     "conference": "emnlp",
@@ -614293,7 +614293,7 @@
     "id": "2026.emnlp-main.1557",
     "title": "Structured Claim-Level Discourse Representations for Dense Health Narratives",
     "authors": [
-      "Farnoush Nili",
+      "Farnoushsadat Nilizadeh",
       "Elham Pourabbas Vafa",
       "Shirin Nilizadeh",
       "Eduard Dragut"
