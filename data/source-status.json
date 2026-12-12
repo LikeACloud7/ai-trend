@@ -1,5 +1,172 @@
 [
   {
+    "conference": "iclr",
+    "conferenceName": "ICLR",
+    "year": 2023,
+    "source": "Conference site",
+    "url": "https://iclr.cc/virtual/2023/papers.html",
+    "status": "ok",
+    "papers": 1573,
+    "listed": 1584,
+    "excludedTracks": {
+      "other": 11
+    }
+  },
+  {
+    "conference": "iclr",
+    "conferenceName": "ICLR",
+    "year": 2024,
+    "source": "Conference site",
+    "url": "https://iclr.cc/virtual/2024/papers.html",
+    "status": "ok",
+    "papers": 2260,
+    "listed": 2296,
+    "excludedTracks": {
+      "other": 36
+    }
+  },
+  {
+    "conference": "iclr",
+    "conferenceName": "ICLR",
+    "year": 2025,
+    "source": "Conference site",
+    "url": "https://iclr.cc/virtual/2025/papers.html",
+    "status": "ok",
+    "papers": 3702,
+    "listed": 3827,
+    "excludedTracks": {
+      "blog": 50,
+      "other": 75
+    }
+  },
+  {
+    "conference": "iclr",
+    "conferenceName": "ICLR",
+    "year": 2026,
+    "source": "Conference site",
+    "url": "https://iclr.cc/virtual/2026/papers.html",
+    "status": "ok",
+    "papers": 5350,
+    "listed": 5468,
+    "excludedTracks": {
+      "blog": 59,
+      "journal": 57,
+      "other": 2
+    }
+  },
+  {
+    "conference": "icml",
+    "conferenceName": "ICML",
+    "year": 2023,
+    "source": "Conference site",
+    "url": "https://icml.cc/virtual/2023/papers.html",
+    "status": "ok",
+    "papers": 1828,
+    "listed": 1865,
+    "excludedTracks": {
+      "other": 37
+    }
+  },
+  {
+    "conference": "icml",
+    "conferenceName": "ICML",
+    "year": 2024,
+    "source": "Conference site",
+    "url": "https://icml.cc/virtual/2024/papers.html",
+    "status": "ok",
+    "papers": 2610,
+    "listed": 2634,
+    "excludedTracks": {
+      "other": 24
+    }
+  },
+  {
+    "conference": "icml",
+    "conferenceName": "ICML",
+    "year": 2025,
+    "source": "Conference site",
+    "url": "https://icml.cc/virtual/2025/papers.html",
+    "status": "ok",
+    "papers": 3257,
+    "listed": 3339,
+    "excludedTracks": {
+      "other": 82
+    }
+  },
+  {
+    "conference": "icml",
+    "conferenceName": "ICML",
+    "year": 2026,
+    "source": "Conference site",
+    "url": "https://icml.cc/virtual/2026/papers.html",
+    "status": "ok",
+    "papers": 6340,
+    "listed": 6628,
+    "excludedTracks": {
+      "position": 214,
+      "journal": 74
+    }
+  },
+  {
+    "conference": "neurips",
+    "conferenceName": "NeurIPS",
+    "year": 2023,
+    "source": "Conference site",
+    "url": "https://neurips.cc/virtual/2023/papers.html",
+    "status": "ok",
+    "papers": 3218,
+    "listed": 3585,
+    "excludedTracks": {
+      "datasets": 322,
+      "journal": 45
+    }
+  },
+  {
+    "conference": "neurips",
+    "conferenceName": "NeurIPS",
+    "year": 2024,
+    "source": "Conference site",
+    "url": "https://neurips.cc/virtual/2024/papers.html",
+    "status": "ok",
+    "papers": 4034,
+    "listed": 4538,
+    "excludedTracks": {
+      "journal": 44,
+      "datasets": 460
+    }
+  },
+  {
+    "conference": "neurips",
+    "conferenceName": "NeurIPS",
+    "year": 2025,
+    "source": "Conference site",
+    "url": "https://neurips.cc/virtual/2025/papers.html",
+    "status": "ok",
+    "papers": 5286,
+    "listed": 5858,
+    "excludedTracks": {
+      "datasets": 497,
+      "journal": 34,
+      "other": 41
+    }
+  },
+  {
+    "conference": "neurips",
+    "conferenceName": "NeurIPS",
+    "year": 2026,
+    "source": "Conference site",
+    "url": "https://neurips.cc/virtual/2026/papers.html",
+    "status": "ok",
+    "papers": 7911,
+    "listed": 9141,
+    "excludedTracks": {
+      "datasets": 970,
+      "position": 137,
+      "journal": 87,
+      "special": 36
+    }
+  },
+  {
     "conference": "acl",
     "conferenceName": "ACL",
     "year": 2023,
@@ -114,8 +281,7 @@
     "source": "ACL Anthology",
     "url": "https://aclanthology.org/events/naacl-2023/",
     "status": "not_published",
-    "papers": 0,
-    "error": "HTTP 404 for https://aclanthology.org/events/naacl-2023/"
+    "papers": 0
   },
   {
     "conference": "naacl",
@@ -152,139 +318,6 @@
     "source": "ACL Anthology",
     "url": "https://aclanthology.org/events/naacl-2026/",
     "status": "not_published",
-    "papers": 0,
-    "error": "HTTP 404 for https://aclanthology.org/events/naacl-2026/"
-  },
-  {
-    "conference": "iclr",
-    "conferenceName": "ICLR",
-    "year": 2023,
-    "source": "OpenReview",
-    "url": "https://openreview.net/group?id=ICLR.cc/2023/Conference",
-    "status": "error",
-    "papers": 0,
-    "venueId": "ICLR.cc/2023/Conference",
-    "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=ICLR.cc%2F2023%2FConference&limit=1000&offset=0"
-  },
-  {
-    "conference": "iclr",
-    "conferenceName": "ICLR",
-    "year": 2024,
-    "source": "OpenReview",
-    "url": "https://openreview.net/group?id=ICLR.cc/2024/Conference",
-    "status": "error",
-    "papers": 0,
-    "venueId": "ICLR.cc/2024/Conference",
-    "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=ICLR.cc%2F2024%2FConference&limit=1000&offset=0"
-  },
-  {
-    "conference": "iclr",
-    "conferenceName": "ICLR",
-    "year": 2025,
-    "source": "OpenReview",
-    "url": "https://openreview.net/group?id=ICLR.cc/2025/Conference",
-    "status": "error",
-    "papers": 0,
-    "venueId": "ICLR.cc/2025/Conference",
-    "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=ICLR.cc%2F2025%2FConference&limit=1000&offset=0"
-  },
-  {
-    "conference": "iclr",
-    "conferenceName": "ICLR",
-    "year": 2026,
-    "source": "OpenReview",
-    "url": "https://openreview.net/group?id=ICLR.cc/2026/Conference",
-    "status": "error",
-    "papers": 0,
-    "venueId": "ICLR.cc/2026/Conference",
-    "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=ICLR.cc%2F2026%2FConference&limit=1000&offset=0"
-  },
-  {
-    "conference": "icml",
-    "conferenceName": "ICML",
-    "year": 2023,
-    "source": "OpenReview",
-    "url": "https://openreview.net/group?id=ICML.cc/2023/Conference",
-    "status": "error",
-    "papers": 0,
-    "venueId": "ICML.cc/2023/Conference",
-    "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=ICML.cc%2F2023%2FConference&limit=1000&offset=0"
-  },
-  {
-    "conference": "icml",
-    "conferenceName": "ICML",
-    "year": 2024,
-    "source": "OpenReview",
-    "url": "https://openreview.net/group?id=ICML.cc/2024/Conference",
-    "status": "error",
-    "papers": 0,
-    "venueId": "ICML.cc/2024/Conference",
-    "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=ICML.cc%2F2024%2FConference&limit=1000&offset=0"
-  },
-  {
-    "conference": "icml",
-    "conferenceName": "ICML",
-    "year": 2025,
-    "source": "OpenReview",
-    "url": "https://openreview.net/group?id=ICML.cc/2025/Conference",
-    "status": "error",
-    "papers": 0,
-    "venueId": "ICML.cc/2025/Conference",
-    "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=ICML.cc%2F2025%2FConference&limit=1000&offset=0"
-  },
-  {
-    "conference": "icml",
-    "conferenceName": "ICML",
-    "year": 2026,
-    "source": "OpenReview",
-    "url": "https://openreview.net/group?id=ICML.cc/2026/Conference",
-    "status": "error",
-    "papers": 0,
-    "venueId": "ICML.cc/2026/Conference",
-    "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=ICML.cc%2F2026%2FConference&limit=1000&offset=0"
-  },
-  {
-    "conference": "neurips",
-    "conferenceName": "NeurIPS",
-    "year": 2023,
-    "source": "OpenReview",
-    "url": "https://openreview.net/group?id=NeurIPS.cc/2023/Conference",
-    "status": "error",
-    "papers": 0,
-    "venueId": "NeurIPS.cc/2023/Conference",
-    "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=NeurIPS.cc%2F2023%2FConference&limit=1000&offset=0"
-  },
-  {
-    "conference": "neurips",
-    "conferenceName": "NeurIPS",
-    "year": 2024,
-    "source": "OpenReview",
-    "url": "https://openreview.net/group?id=NeurIPS.cc/2024/Conference",
-    "status": "error",
-    "papers": 0,
-    "venueId": "NeurIPS.cc/2024/Conference",
-    "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=NeurIPS.cc%2F2024%2FConference&limit=1000&offset=0"
-  },
-  {
-    "conference": "neurips",
-    "conferenceName": "NeurIPS",
-    "year": 2025,
-    "source": "OpenReview",
-    "url": "https://openreview.net/group?id=NeurIPS.cc/2025/Conference",
-    "status": "error",
-    "papers": 0,
-    "venueId": "NeurIPS.cc/2025/Conference",
-    "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=NeurIPS.cc%2F2025%2FConference&limit=1000&offset=0"
-  },
-  {
-    "conference": "neurips",
-    "conferenceName": "NeurIPS",
-    "year": 2026,
-    "source": "OpenReview",
-    "url": "https://openreview.net/group?id=NeurIPS.cc/2026/Conference",
-    "status": "error",
-    "papers": 0,
-    "venueId": "NeurIPS.cc/2026/Conference",
-    "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=NeurIPS.cc%2F2026%2FConference&limit=1000&offset=0"
+    "papers": 0
   }
 ]

@@ -1,8 +1,87 @@
 {
-  "generatedAt": "2026-12-07T13:50:52.978Z",
-  "totalPapers": 26260,
+  "generatedAt": "2026-12-12T10:22:35.066Z",
+  "totalPapers": 73629,
   "yearStart": 2023,
   "yearEnd": 2026,
+  "changes": [
+    {
+      "venue": "iclr-2023",
+      "name": "ICLR 2023",
+      "type": "updated",
+      "before": 3792,
+      "after": 1573
+    },
+    {
+      "venue": "iclr-2024",
+      "name": "ICLR 2024",
+      "type": "refreshed",
+      "before": 2260,
+      "after": 2260
+    },
+    {
+      "venue": "iclr-2025",
+      "name": "ICLR 2025",
+      "type": "updated",
+      "before": 3703,
+      "after": 3702
+    },
+    {
+      "venue": "iclr-2026",
+      "name": "ICLR 2026",
+      "type": "updated",
+      "before": 5351,
+      "after": 5350
+    },
+    {
+      "venue": "icml-2023",
+      "name": "ICML 2023",
+      "type": "refreshed",
+      "before": 1828,
+      "after": 1828
+    },
+    {
+      "venue": "icml-2024",
+      "name": "ICML 2024",
+      "type": "refreshed",
+      "before": 2610,
+      "after": 2610
+    },
+    {
+      "venue": "icml-2025",
+      "name": "ICML 2025",
+      "type": "refreshed",
+      "before": 3257,
+      "after": 3257
+    },
+    {
+      "venue": "icml-2026",
+      "name": "ICML 2026",
+      "type": "updated",
+      "before": 6341,
+      "after": 6340
+    },
+    {
+      "venue": "neurips-2023",
+      "name": "NeurIPS 2023",
+      "type": "refreshed",
+      "before": 3218,
+      "after": 3218
+    },
+    {
+      "venue": "neurips-2024",
+      "name": "NeurIPS 2024",
+      "type": "updated",
+      "before": 4035,
+      "after": 4034
+    },
+    {
+      "venue": "neurips-2025",
+      "name": "NeurIPS 2025",
+      "type": "refreshed",
+      "before": 5286,
+      "after": 5286
+    }
+  ],
   "fullDataShards": [
     "data/full/acl-2023.json",
     "data/full/acl-2024.json",
@@ -12,10 +91,189 @@
     "data/full/emnlp-2024.json",
     "data/full/emnlp-2025.json",
     "data/full/emnlp-2026.json",
+    "data/full/iclr-2023.json",
+    "data/full/iclr-2024.json",
+    "data/full/iclr-2025.json",
+    "data/full/iclr-2026.json",
+    "data/full/icml-2023.json",
+    "data/full/icml-2024.json",
+    "data/full/icml-2025.json",
+    "data/full/icml-2026.json",
     "data/full/naacl-2024.json",
-    "data/full/naacl-2025.json"
+    "data/full/naacl-2025.json",
+    "data/full/neurips-2023.json",
+    "data/full/neurips-2024.json",
+    "data/full/neurips-2025.json",
+    "data/full/neurips-2026.json"
   ],
   "collected": [
+    {
+      "conference": "iclr",
+      "conferenceName": "ICLR",
+      "year": 2023,
+      "source": "Conference site",
+      "url": "https://iclr.cc/virtual/2023/papers.html",
+      "status": "ok",
+      "papers": 1573,
+      "listed": 1584,
+      "excludedTracks": {
+        "other": 11
+      }
+    },
+    {
+      "conference": "iclr",
+      "conferenceName": "ICLR",
+      "year": 2024,
+      "source": "Conference site",
+      "url": "https://iclr.cc/virtual/2024/papers.html",
+      "status": "ok",
+      "papers": 2260,
+      "listed": 2296,
+      "excludedTracks": {
+        "other": 36
+      }
+    },
+    {
+      "conference": "iclr",
+      "conferenceName": "ICLR",
+      "year": 2025,
+      "source": "Conference site",
+      "url": "https://iclr.cc/virtual/2025/papers.html",
+      "status": "ok",
+      "papers": 3702,
+      "listed": 3827,
+      "excludedTracks": {
+        "blog": 50,
+        "other": 75
+      }
+    },
+    {
+      "conference": "iclr",
+      "conferenceName": "ICLR",
+      "year": 2026,
+      "source": "Conference site",
+      "url": "https://iclr.cc/virtual/2026/papers.html",
+      "status": "ok",
+      "papers": 5350,
+      "listed": 5468,
+      "excludedTracks": {
+        "blog": 59,
+        "journal": 57,
+        "other": 2
+      }
+    },
+    {
+      "conference": "icml",
+      "conferenceName": "ICML",
+      "year": 2023,
+      "source": "Conference site",
+      "url": "https://icml.cc/virtual/2023/papers.html",
+      "status": "ok",
+      "papers": 1828,
+      "listed": 1865,
+      "excludedTracks": {
+        "other": 37
+      }
+    },
+    {
+      "conference": "icml",
+      "conferenceName": "ICML",
+      "year": 2024,
+      "source": "Conference site",
+      "url": "https://icml.cc/virtual/2024/papers.html",
+      "status": "ok",
+      "papers": 2610,
+      "listed": 2634,
+      "excludedTracks": {
+        "other": 24
+      }
+    },
+    {
+      "conference": "icml",
+      "conferenceName": "ICML",
+      "year": 2025,
+      "source": "Conference site",
+      "url": "https://icml.cc/virtual/2025/papers.html",
+      "status": "ok",
+      "papers": 3257,
+      "listed": 3339,
+      "excludedTracks": {
+        "other": 82
+      }
+    },
+    {
+      "conference": "icml",
+      "conferenceName": "ICML",
+      "year": 2026,
+      "source": "Conference site",
+      "url": "https://icml.cc/virtual/2026/papers.html",
+      "status": "ok",
+      "papers": 6340,
+      "listed": 6628,
+      "excludedTracks": {
+        "position": 214,
+        "journal": 74
+      }
+    },
+    {
+      "conference": "neurips",
+      "conferenceName": "NeurIPS",
+      "year": 2023,
+      "source": "Conference site",
+      "url": "https://neurips.cc/virtual/2023/papers.html",
+      "status": "ok",
+      "papers": 3218,
+      "listed": 3585,
+      "excludedTracks": {
+        "datasets": 322,
+        "journal": 45
+      }
+    },
+    {
+      "conference": "neurips",
+      "conferenceName": "NeurIPS",
+      "year": 2024,
+      "source": "Conference site",
+      "url": "https://neurips.cc/virtual/2024/papers.html",
+      "status": "ok",
+      "papers": 4034,
+      "listed": 4538,
+      "excludedTracks": {
+        "journal": 44,
+        "datasets": 460
+      }
+    },
+    {
+      "conference": "neurips",
+      "conferenceName": "NeurIPS",
+      "year": 2025,
+      "source": "Conference site",
+      "url": "https://neurips.cc/virtual/2025/papers.html",
+      "status": "ok",
+      "papers": 5286,
+      "listed": 5858,
+      "excludedTracks": {
+        "datasets": 497,
+        "journal": 34,
+        "other": 41
+      }
+    },
+    {
+      "conference": "neurips",
+      "conferenceName": "NeurIPS",
+      "year": 2026,
+      "source": "Conference site",
+      "url": "https://neurips.cc/virtual/2026/papers.html",
+      "status": "ok",
+      "papers": 7911,
+      "listed": 9141,
+      "excludedTracks": {
+        "datasets": 970,
+        "position": 137,
+        "journal": 87,
+        "special": 36
+      }
+    },
     {
       "conference": "acl",
       "conferenceName": "ACL",
@@ -153,7 +411,8 @@
       ]
     }
   ],
-  "missingOrEmpty": [
+  "needsAttention": [],
+  "notAvailable": [
     {
       "conference": "naacl",
       "conferenceName": "NAACL",
@@ -161,8 +420,7 @@
       "source": "ACL Anthology",
       "url": "https://aclanthology.org/events/naacl-2023/",
       "status": "not_published",
-      "papers": 0,
-      "error": "HTTP 404 for https://aclanthology.org/events/naacl-2023/"
+      "papers": 0
     },
     {
       "conference": "naacl",
@@ -171,192 +429,59 @@
       "source": "ACL Anthology",
       "url": "https://aclanthology.org/events/naacl-2026/",
       "status": "not_published",
-      "papers": 0,
-      "error": "HTTP 404 for https://aclanthology.org/events/naacl-2026/"
-    },
-    {
-      "conference": "iclr",
-      "conferenceName": "ICLR",
-      "year": 2023,
-      "source": "OpenReview",
-      "url": "https://openreview.net/group?id=ICLR.cc/2023/Conference",
-      "status": "error",
-      "papers": 0,
-      "venueId": "ICLR.cc/2023/Conference",
-      "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=ICLR.cc%2F2023%2FConference&limit=1000&offset=0"
-    },
-    {
-      "conference": "iclr",
-      "conferenceName": "ICLR",
-      "year": 2024,
-      "source": "OpenReview",
-      "url": "https://openreview.net/group?id=ICLR.cc/2024/Conference",
-      "status": "error",
-      "papers": 0,
-      "venueId": "ICLR.cc/2024/Conference",
-      "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=ICLR.cc%2F2024%2FConference&limit=1000&offset=0"
-    },
-    {
-      "conference": "iclr",
-      "conferenceName": "ICLR",
-      "year": 2025,
-      "source": "OpenReview",
-      "url": "https://openreview.net/group?id=ICLR.cc/2025/Conference",
-      "status": "error",
-      "papers": 0,
-      "venueId": "ICLR.cc/2025/Conference",
-      "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=ICLR.cc%2F2025%2FConference&limit=1000&offset=0"
-    },
-    {
-      "conference": "iclr",
-      "conferenceName": "ICLR",
-      "year": 2026,
-      "source": "OpenReview",
-      "url": "https://openreview.net/group?id=ICLR.cc/2026/Conference",
-      "status": "error",
-      "papers": 0,
-      "venueId": "ICLR.cc/2026/Conference",
-      "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=ICLR.cc%2F2026%2FConference&limit=1000&offset=0"
-    },
-    {
-      "conference": "icml",
-      "conferenceName": "ICML",
-      "year": 2023,
-      "source": "OpenReview",
-      "url": "https://openreview.net/group?id=ICML.cc/2023/Conference",
-      "status": "error",
-      "papers": 0,
-      "venueId": "ICML.cc/2023/Conference",
-      "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=ICML.cc%2F2023%2FConference&limit=1000&offset=0"
-    },
-    {
-      "conference": "icml",
-      "conferenceName": "ICML",
-      "year": 2024,
-      "source": "OpenReview",
-      "url": "https://openreview.net/group?id=ICML.cc/2024/Conference",
-      "status": "error",
-      "papers": 0,
-      "venueId": "ICML.cc/2024/Conference",
-      "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=ICML.cc%2F2024%2FConference&limit=1000&offset=0"
-    },
-    {
-      "conference": "icml",
-      "conferenceName": "ICML",
-      "year": 2025,
-      "source": "OpenReview",
-      "url": "https://openreview.net/group?id=ICML.cc/2025/Conference",
-      "status": "error",
-      "papers": 0,
-      "venueId": "ICML.cc/2025/Conference",
-      "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=ICML.cc%2F2025%2FConference&limit=1000&offset=0"
-    },
-    {
-      "conference": "icml",
-      "conferenceName": "ICML",
-      "year": 2026,
-      "source": "OpenReview",
-      "url": "https://openreview.net/group?id=ICML.cc/2026/Conference",
-      "status": "error",
-      "papers": 0,
-      "venueId": "ICML.cc/2026/Conference",
-      "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=ICML.cc%2F2026%2FConference&limit=1000&offset=0"
-    },
-    {
-      "conference": "neurips",
-      "conferenceName": "NeurIPS",
-      "year": 2023,
-      "source": "OpenReview",
-      "url": "https://openreview.net/group?id=NeurIPS.cc/2023/Conference",
-      "status": "error",
-      "papers": 0,
-      "venueId": "NeurIPS.cc/2023/Conference",
-      "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=NeurIPS.cc%2F2023%2FConference&limit=1000&offset=0"
-    },
-    {
-      "conference": "neurips",
-      "conferenceName": "NeurIPS",
-      "year": 2024,
-      "source": "OpenReview",
-      "url": "https://openreview.net/group?id=NeurIPS.cc/2024/Conference",
-      "status": "error",
-      "papers": 0,
-      "venueId": "NeurIPS.cc/2024/Conference",
-      "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=NeurIPS.cc%2F2024%2FConference&limit=1000&offset=0"
-    },
-    {
-      "conference": "neurips",
-      "conferenceName": "NeurIPS",
-      "year": 2025,
-      "source": "OpenReview",
-      "url": "https://openreview.net/group?id=NeurIPS.cc/2025/Conference",
-      "status": "error",
-      "papers": 0,
-      "venueId": "NeurIPS.cc/2025/Conference",
-      "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=NeurIPS.cc%2F2025%2FConference&limit=1000&offset=0"
-    },
-    {
-      "conference": "neurips",
-      "conferenceName": "NeurIPS",
-      "year": 2026,
-      "source": "OpenReview",
-      "url": "https://openreview.net/group?id=NeurIPS.cc/2026/Conference",
-      "status": "error",
-      "papers": 0,
-      "venueId": "NeurIPS.cc/2026/Conference",
-      "error": "HTTP 403 for https://api2.openreview.net/notes?content.venueid=NeurIPS.cc%2F2026%2FConference&limit=1000&offset=0"
+      "papers": 0
     }
   ],
   "topCategories": [
     {
-      "topic": "Other / General Methods",
-      "count": 5592,
-      "share": 0.21294744859101294
-    },
-    {
-      "topic": "LLMs & Foundation Models",
-      "count": 5440,
-      "share": 0.20715917745620716
-    },
-    {
-      "topic": "Reasoning & Planning",
-      "count": 1983,
-      "share": 0.07551408987052552
-    },
-    {
-      "topic": "Retrieval & Knowledge",
-      "count": 1920,
-      "share": 0.07311500380807312
+      "topic": "Optimization & Theory",
+      "count": 7800,
+      "share": 0.10593651957788372
     },
     {
       "topic": "Evaluation & Benchmarks",
-      "count": 1773,
-      "share": 0.06751713632901751
+      "count": 7447,
+      "share": 0.10114221298673078
     },
     {
-      "topic": "Multimodal & Vision-Language",
-      "count": 1524,
-      "share": 0.058035034272658034
-    },
-    {
-      "topic": "Core NLP Tasks",
-      "count": 1498,
-      "share": 0.05704493526275704
-    },
-    {
-      "topic": "Agents & Tool Use",
-      "count": 1350,
-      "share": 0.05140898705255141
-    },
-    {
-      "topic": "Alignment, Safety & Trust",
-      "count": 1238,
-      "share": 0.04714394516374715
+      "topic": "LLMs & Foundation Models",
+      "count": 7136,
+      "share": 0.09691833380868951
     },
     {
       "topic": "Efficient AI & Systems",
-      "count": 1130,
-      "share": 0.043031226199543034
+      "count": 7107,
+      "share": 0.09652446726154097
+    },
+    {
+      "topic": "Alignment, Safety & Trust",
+      "count": 5822,
+      "share": 0.07907210474133833
+    },
+    {
+      "topic": "Generative Models",
+      "count": 5577,
+      "share": 0.07574461149818686
+    },
+    {
+      "topic": "Reasoning & Planning",
+      "count": 5151,
+      "share": 0.06995884773662552
+    },
+    {
+      "topic": "RL, Robotics & Control",
+      "count": 4409,
+      "share": 0.05988129677165247
+    },
+    {
+      "topic": "Interpretability & Analysis",
+      "count": 4030,
+      "share": 0.05473386844857325
+    },
+    {
+      "topic": "Retrieval & Knowledge",
+      "count": 3824,
+      "share": 0.051936057803311196
     }
   ]
 }
