@@ -11,11 +11,12 @@
     "data:verify": "node scripts/verify-data.mjs"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/ibm-plex-sans-condensed": "^5.3.1",
     "@vitejs/plugin-react": "^5.1.1",
     "lucide-react": "^0.555.0",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "vite": "^7.2.6"
-  },
-  "devDependencies": {}
+  }
 }
