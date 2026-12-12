@@ -2,6 +2,7 @@ export const TOPIC_TAXONOMY = [
   {
     id: 'llms',
     label: 'LLMs & Foundation Models',
+    short: 'LLMs',
     color: '#2563eb',
     keywords: [
       'large language model',
@@ -25,6 +26,7 @@ export const TOPIC_TAXONOMY = [
   {
     id: 'agents_tools',
     label: 'Agents & Tool Use',
+    short: 'Agents',
     color: '#0f766e',
     keywords: [
       'agent',
@@ -47,6 +49,7 @@ export const TOPIC_TAXONOMY = [
   {
     id: 'retrieval_knowledge',
     label: 'Retrieval & Knowledge',
+    short: 'Retrieval',
     color: '#0891b2',
     keywords: [
       'retrieval',
@@ -67,6 +70,7 @@ export const TOPIC_TAXONOMY = [
   {
     id: 'multimodal',
     label: 'Multimodal & Vision-Language',
+    short: 'Multimodal',
     color: '#7c3aed',
     keywords: [
       'multimodal',
@@ -91,6 +95,7 @@ export const TOPIC_TAXONOMY = [
   {
     id: 'reasoning',
     label: 'Reasoning & Planning',
+    short: 'Reasoning',
     color: '#9333ea',
     keywords: [
       'reasoning',
@@ -112,6 +117,7 @@ export const TOPIC_TAXONOMY = [
   {
     id: 'evaluation',
     label: 'Evaluation & Benchmarks',
+    short: 'Evaluation',
     color: '#4f46e5',
     keywords: [
       'evaluation',
@@ -132,6 +138,7 @@ export const TOPIC_TAXONOMY = [
   {
     id: 'alignment_safety',
     label: 'Alignment, Safety & Trust',
+    short: 'Safety',
     color: '#dc2626',
     keywords: [
       'alignment',
@@ -158,6 +165,7 @@ export const TOPIC_TAXONOMY = [
   {
     id: 'efficient_ai',
     label: 'Efficient AI & Systems',
+    short: 'Efficiency',
     color: '#16a34a',
     keywords: [
       'efficient',
@@ -182,6 +190,7 @@ export const TOPIC_TAXONOMY = [
   {
     id: 'generative_models',
     label: 'Generative Models',
+    short: 'Generative',
     color: '#db2777',
     keywords: [
       'generative',
@@ -204,6 +213,7 @@ export const TOPIC_TAXONOMY = [
   {
     id: 'rl_robotics',
     label: 'RL, Robotics & Control',
+    short: 'RL & robotics',
     color: '#ea580c',
     keywords: [
       'reinforcement learning',
@@ -225,6 +235,7 @@ export const TOPIC_TAXONOMY = [
   {
     id: 'nlp_core',
     label: 'Core NLP Tasks',
+    short: 'Core NLP',
     color: '#d97706',
     keywords: [
       'machine translation',
@@ -249,6 +260,7 @@ export const TOPIC_TAXONOMY = [
   {
     id: 'multilingual',
     label: 'Multilingual & Low-Resource',
+    short: 'Multilingual',
     color: '#65a30d',
     keywords: [
       'multilingual',
@@ -270,6 +282,7 @@ export const TOPIC_TAXONOMY = [
   {
     id: 'speech_audio',
     label: 'Speech & Audio',
+    short: 'Speech',
     color: '#0284c7',
     keywords: [
       'speech',
@@ -291,6 +304,7 @@ export const TOPIC_TAXONOMY = [
   {
     id: 'data_synthetic',
     label: 'Data, Annotation & Synthetic Data',
+    short: 'Data',
     color: '#c2410c',
     keywords: [
       'synthetic data',
@@ -311,6 +325,7 @@ export const TOPIC_TAXONOMY = [
   {
     id: 'interpretability',
     label: 'Interpretability & Analysis',
+    short: 'Interpretability',
     color: '#be123c',
     keywords: [
       'interpretability',
@@ -330,6 +345,7 @@ export const TOPIC_TAXONOMY = [
   {
     id: 'optimization_theory',
     label: 'Optimization & Theory',
+    short: 'Theory',
     color: '#475569',
     keywords: [
       'optimization',
@@ -351,6 +367,7 @@ export const TOPIC_TAXONOMY = [
   {
     id: 'domain_science',
     label: 'Domain AI & Science',
+    short: 'Science',
     color: '#0d9488',
     keywords: [
       'healthcare',
@@ -374,6 +391,7 @@ export const TOPIC_TAXONOMY = [
   {
     id: 'other',
     label: 'Other / General Methods',
+    short: 'Other',
     color: '#64748b',
     keywords: [],
   },
@@ -409,24 +427,36 @@ export function decodeHtml(value = '') {
     .trim();
 }
 
-function countPhrase(text, phrase) {
-  if (!phrase) return 0;
+function phrasePattern(phrase) {
   const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
-  const regex = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'gi');
-  return Array.from(text.matchAll(regex)).length;
+  return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'gi');
+}
+
+// Patterns are compiled once; classifying the full corpus runs each of them against every paper.
+const COMPILED_TOPICS = TOPIC_TAXONOMY.filter((topic) => topic.id !== 'other').map((topic) => ({
+  topic,
+  patterns: topic.keywords.map(phrasePattern),
+}));
+
+function countMatches(text, pattern) {
+  if (!text) return 0;
+  pattern.lastIndex = 0;
+  let count = 0;
+  while (pattern.exec(text)) count += 1;
+  return count;
 }
 
 export function classifyPaper(paper) {
   const title = `${paper.title ?? ''}`.toLowerCase();
   const abstract = `${paper.abstract ?? ''}`.toLowerCase();
   const keywords = (paper.keywords ?? []).join(' ').toLowerCase();
-  const scores = TOPIC_TAXONOMY.filter((topic) => topic.id !== 'other').map((topic) => {
-    const score = topic.keywords.reduce((sum, keyword) => {
+  const scores = COMPILED_TOPICS.map(({ topic, patterns }) => {
+    const score = patterns.reduce((sum, pattern) => {
       return (
         sum +
-        countPhrase(title, keyword) * 5 +
-        countPhrase(keywords, keyword) * 4 +
-        countPhrase(abstract, keyword) * 1
+        countMatches(title, pattern) * 5 +
+        countMatches(keywords, pattern) * 4 +
+        countMatches(abstract, pattern) * 1
       );
     }, 0);
     return { id: topic.id, label: topic.label, color: topic.color, score };

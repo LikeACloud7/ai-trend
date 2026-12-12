@@ -1,550 +1,573 @@
-import { mkdir, rm, writeFile } from 'node:fs/promises';
-import { classifyPaper, decodeHtml, getTopic, TOPIC_TAXONOMY } from './taxonomy.mjs';
+// Incremental collector for accepted-paper lists.
+//
+// Every run starts from what is already in data/full and only adds to or corrects it:
+// a source that is down, blocked or returns a suspiciously short list never erases collected papers.
+//
+//   REFRESH=auto (default)  re-check venue-years that can still change (current year, unfinished, failed)
+//   REFRESH=full            re-check every venue-year
+//   ONLY=neurips-2026,...   re-check just these venue-years
+//   DETAIL_BUDGET=3000      max per-paper page requests in one run (unfinished venues resume next run)
+//   ALLOW_SHRINK=iclr-2023  accept a list that is much shorter than the cached one for these venue-years
 
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { CONFERENCES, SOURCES, TRACKS } from './conferences.mjs';
+import { buildCube, buildEmergingTerms, compactShard } from './lib/aggregate.mjs';
+import { titleKey } from './lib/text.mjs';
+import { aclEventUrl, collectAclVenue } from './sources/acl-anthology.mjs';
+import {
+  fetchVirtualDetail,
+  listVirtualVenue,
+  topicAreaKeywords,
+  virtualListUrl,
+  virtualPaperUrl,
+} from './sources/virtual-site.mjs';
+import { classifyPaper, getTopic, TOPIC_TAXONOMY } from './taxonomy.mjs';
+
+const NOW = new Date();
+const TODAY = NOW.toISOString().slice(0, 10);
+const CURRENT_YEAR = NOW.getUTCFullYear();
+const CURRENT_MONTH = NOW.getUTCMonth() + 1;
 const YEAR_START = Number.parseInt(process.env.YEAR_START ?? '2023', 10);
-const YEAR_END = Number.parseInt(process.env.YEAR_END ?? `${new Date().getUTCFullYear()}`, 10);
-const OPENREVIEW_API = 'https://api2.openreview.net/notes';
-const OPENREVIEW_LEGACY_API = 'https://api.openreview.net/notes';
-const USER_AGENT = 'ai-research-trend-atlas/0.1 (+https://github.com/LikeACloud7/ai-trend)';
+const YEAR_END = Number.parseInt(process.env.YEAR_END ?? `${CURRENT_YEAR}`, 10);
+const REFRESH = process.env.REFRESH === 'full' ? 'full' : 'auto';
+const DETAIL_BUDGET = Number.parseInt(process.env.DETAIL_BUDGET ?? '3000', 10);
+const DETAIL_CONCURRENCY = Number.parseInt(process.env.DETAIL_CONCURRENCY ?? '3', 10);
+// Accepted lists lose a handful of papers to withdrawals, never a tenth of the venue.
+const SHRINK_GUARD = 0.9;
 
-const ACL_FAMILY = [
-  { id: 'acl', name: 'ACL', event: 'acl', mainSuffixes: ['long', 'short', 'main'] },
-  { id: 'emnlp', name: 'EMNLP', event: 'emnlp', mainSuffixes: ['main', 'long', 'short'] },
-  { id: 'naacl', name: 'NAACL', event: 'naacl', mainSuffixes: ['main', 'long', 'short'] },
-];
+const csvSet = (value) => new Set((value ?? '').split(',').map((item) => item.trim()).filter(Boolean));
+const ONLY = process.env.ONLY ? csvSet(process.env.ONLY) : null;
+const ALLOW_SHRINK = csvSet(process.env.ALLOW_SHRINK);
 
-const OPENREVIEW_FAMILY = [
-  { id: 'iclr', name: 'ICLR', venuePrefix: 'ICLR.cc' },
-  { id: 'icml', name: 'ICML', venuePrefix: 'ICML.cc' },
-  { id: 'neurips', name: 'NeurIPS', venuePrefix: 'NeurIPS.cc' },
-];
+const venueKey = (conf, year) => `${conf.id}-${year}`;
+// Plain code-point order: the same on every machine, unlike locale-aware comparison.
+const byCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const range = (start, end) => Array.from({ length: end - start + 1 }, (_, index) => start + index);
 
-const TRACK_LABELS = {
-  main: 'Main',
-  findings: 'Findings',
-};
-
-async function fetchText(url, options = {}) {
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      'user-agent': USER_AGENT,
-      accept: options.accept ?? 'text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8',
-      ...(options.headers ?? {}),
-    },
-  });
-
-  if (!response.ok) {
-    const error = new Error(`HTTP ${response.status} for ${url}`);
-    error.status = response.status;
-    throw error;
+async function readJson(path, fallback) {
+  try {
+    return JSON.parse(await readFile(path, 'utf8'));
+  } catch {
+    return fallback;
   }
-
-  return response.text();
 }
 
-async function fetchJson(url) {
-  return JSON.parse(await fetchText(url, { accept: 'application/json' }));
-}
-
-function range(start, end) {
-  return Array.from({ length: end - start + 1 }, (_, index) => start + index);
-}
-
-function valueOf(field, fallback = '') {
-  if (field == null) return fallback;
-  if (typeof field === 'object' && 'value' in field) return field.value ?? fallback;
-  return field;
-}
-
-function listOf(field) {
-  const value = valueOf(field, []);
-  if (Array.isArray(value)) return value.filter(Boolean);
-  if (typeof value === 'string' && value.trim()) return [value.trim()];
-  return [];
-}
-
-function isNonPaperTitle(title) {
-  return /^(proceedings|front matter|preface|table of contents|message from|welcome message|program chairs?' report|committee|organizing committee)/i.test(
-    title,
-  );
-}
-
-function compactPaper(paper) {
+function baseStatus(conf, year) {
+  const virtual = conf.source === 'virtual';
   return {
-    id: paper.id,
-    title: paper.title,
-    authors: paper.authors.slice(0, 8),
-    year: paper.year,
-    conference: paper.conference,
-    conferenceName: paper.conferenceName,
-    track: paper.track,
-    trackLabel: TRACK_LABELS[paper.track] ?? paper.track,
-    source: paper.source,
-    url: paper.url,
-    keywords: paper.keywords ?? [],
-    primaryCategory: paper.primaryCategory,
-    categories: paper.categories,
+    conference: conf.id,
+    conferenceName: conf.name,
+    year,
+    source: virtual ? 'Conference site' : 'ACL Anthology',
+    url: virtual ? virtualListUrl(conf, year) : aclEventUrl(conf, year),
   };
 }
 
-function normalizeWhitespace(value) {
-  return String(value ?? '').replace(/\s+/g, ' ').trim();
+// Nothing collected yet: either the list is still to come or the venue was not held that year.
+function emptyStatus(conf, year) {
+  const upcoming = year > CURRENT_YEAR || (year === CURRENT_YEAR && CURRENT_MONTH <= conf.expectedMonth + 2);
+  return { ...baseStatus(conf, year), status: upcoming ? 'upcoming' : 'not_published', papers: 0 };
 }
 
-function volumeToSectionId(volumeId) {
-  return volumeId.replaceAll('.', '');
+function shouldRefresh(conf, year, cached, previous) {
+  if (ONLY) return ONLY.has(venueKey(conf, year));
+  if (REFRESH === 'full') return true;
+  // Anything left unfinished or failing is retried whatever its year.
+  if (['error', 'stale', 'partial'].includes(previous?.status)) return true;
+  if (cached?.some((paper) => paper.detailsPending)) return true;
+  if (!cached?.length) return year >= CURRENT_YEAR - 1;
+  if (previous?.status !== 'ok') return true;
+  if (year >= CURRENT_YEAR) return true;
+  return year === CURRENT_YEAR - 1 && CURRENT_MONTH <= 3;
 }
 
-function discoverAclVolumesFromEvent(html, conf, year) {
-  const volumes = [];
-  const seen = new Set();
-  const volumeRegex = /href=\/volumes\/([^/]+)\/>([\s\S]*?)<\/a>/g;
-  let match;
-
-  while ((match = volumeRegex.exec(html))) {
-    const volumeId = match[1];
-    if (seen.has(volumeId)) continue;
-    seen.add(volumeId);
-
-    const title = decodeHtml(match[2]);
-    const prefix = `${year}.${conf.event}-`;
-    const suffix = volumeId.startsWith(prefix) ? volumeId.slice(prefix.length) : '';
-    const findingsId = `${year}.findings-${conf.event}`;
-
-    if (volumeId === findingsId) {
-      volumes.push({ volumeId, title, track: 'findings', subtype: 'findings' });
-    } else if (volumeId.startsWith(prefix) && conf.mainSuffixes.includes(suffix)) {
-      volumes.push({ volumeId, title, track: 'main', subtype: suffix });
-    }
+// What a venue-year looks like when this run does not re-check it.
+function carryOver(conf, year, cached, previous) {
+  if (!cached?.length) {
+    return { papers: [], status: previous?.status === 'error' ? previous : emptyStatus(conf, year) };
   }
-
-  return volumes;
+  const base = previous?.papers === cached.length ? previous : { ...baseStatus(conf, year), status: 'ok', papers: cached.length };
+  const pendingDetails = cached.filter((paper) => paper.detailsPending).length;
+  return { papers: cached, status: pendingDetails ? { ...base, status: 'partial', pendingDetails } : base };
 }
 
-function extractVolumeSection(html, volumeId) {
-  const marker = `<div id=${volumeToSectionId(volumeId)}>`;
-  const start = html.indexOf(marker);
-  if (start === -1) return '';
-  const next = html.indexOf('<hr><div id=', start + marker.length);
-  return html.slice(start, next === -1 ? undefined : next);
-}
-
-function extractAuthors(chunk) {
-  const start = chunk.indexOf('</strong><br>');
-  const end = chunk.indexOf('</span></div>', start);
-  if (start === -1 || end === -1) return [];
-
-  const authorHtml = chunk.slice(start + '</strong><br>'.length, end);
-  const authors = [];
-  const authorRegex = /<a[^>]*>([\s\S]*?)<\/a>/g;
-  let match;
-  while ((match = authorRegex.exec(authorHtml))) {
-    const author = decodeHtml(match[1]);
-    if (author && !authors.includes(author)) authors.push(author);
-  }
-  return authors;
-}
-
-function extractAbstract(chunk) {
-  const match = chunk.match(/<div class="card-body p-3 small">([\s\S]*?)<\/div><\/div>/);
-  return decodeHtml(match?.[1] ?? '');
-}
-
-function parseAclVolumeSection(section, conf, year, volume) {
-  const paperLinkRegex = /<strong><a class=align-middle href=\/([0-9]{4}\.[^/]+?\.\d+)\/>([\s\S]*?)<\/a><\/strong><br>/g;
-  const matches = Array.from(section.matchAll(paperLinkRegex));
-
-  return matches
-    .map((match, index) => {
-      const id = match[1];
-      const ordinal = Number.parseInt(id.split('.').at(-1), 10);
-      const title = decodeHtml(match[2]);
-      const nextIndex = matches[index + 1]?.index ?? section.length;
-      const chunk = section.slice(match.index, nextIndex);
-
-      return {
-        id,
-        title,
-        authors: extractAuthors(chunk),
-        abstract: extractAbstract(chunk),
-        year,
-        conference: conf.id,
-        conferenceName: conf.name,
-        track: volume.track,
-        subtype: volume.subtype,
-        source: 'ACL Anthology',
-        sourceVolume: volume.volumeId,
-        sourceVolumeTitle: volume.title,
-        url: `https://aclanthology.org/${id}/`,
-        keywords: [],
-        ordinal,
-      };
-    })
-    .filter((paper) => paper.ordinal > 0 && paper.title && !isNonPaperTitle(paper.title));
-}
-
-async function collectAclFamily() {
-  const papers = [];
-  const statuses = [];
-
-  for (const conf of ACL_FAMILY) {
-    for (const year of range(YEAR_START, YEAR_END)) {
-      const eventUrl = `https://aclanthology.org/events/${conf.event}-${year}/`;
-      try {
-        const html = await fetchText(eventUrl);
-        const volumes = discoverAclVolumesFromEvent(html, conf, year);
-        const yearPapers = [];
-
-        for (const volume of volumes) {
-          const section = extractVolumeSection(html, volume.volumeId);
-          const parsed = parseAclVolumeSection(section, conf, year, volume);
-          yearPapers.push(...parsed);
-        }
-
-        papers.push(...yearPapers);
-        statuses.push({
-          conference: conf.id,
-          conferenceName: conf.name,
-          year,
-          source: 'ACL Anthology',
-          url: eventUrl,
-          status: yearPapers.length ? 'ok' : 'empty',
-          papers: yearPapers.length,
-          volumes: volumes.map((volume) => volume.volumeId),
-        });
-        console.log(`${conf.name} ${year}: ${yearPapers.length} papers from ${volumes.length} volumes`);
-      } catch (error) {
-        statuses.push({
-          conference: conf.id,
-          conferenceName: conf.name,
-          year,
-          source: 'ACL Anthology',
-          url: eventUrl,
-          status: error.status === 404 ? 'not_published' : 'error',
-          papers: 0,
-          error: error.message,
-        });
-        console.warn(`${conf.name} ${year}: ${error.message}`);
-      }
-    }
-  }
-
-  return { papers, statuses };
-}
-
-async function fetchOpenReviewNotes(apiUrl, venueId) {
-  const limit = 1000;
-  let offset = 0;
-  const notes = [];
-
-  while (true) {
-    const params = new URLSearchParams({
-      'content.venueid': venueId,
-      limit: String(limit),
-      offset: String(offset),
-    });
-    const json = await fetchJson(`${apiUrl}?${params.toString()}`);
-    const page = json.notes ?? [];
-    notes.push(...page);
-    if (page.length < limit) break;
-    offset += limit;
-  }
-
-  return notes;
-}
-
-async function collectOpenReviewVenue(conf, year) {
-  const venueId = `${conf.venuePrefix}/${year}/Conference`;
-  let notes = await fetchOpenReviewNotes(OPENREVIEW_API, venueId);
-  let apiSource = 'OpenReview API2';
-
-  if (!notes.length) {
-    const legacyNotes = await fetchOpenReviewNotes(OPENREVIEW_LEGACY_API, venueId);
-    if (legacyNotes.length) {
-      notes = legacyNotes;
-      apiSource = 'OpenReview Legacy API';
-    }
-  }
-
-  return notes.map((note, index) => {
-    const content = note.content ?? {};
-    const title = normalizeWhitespace(valueOf(content.title));
-    const venue = normalizeWhitespace(valueOf(content.venue));
-    const venueText = venue.toLowerCase();
-    const presentation =
-      venueText.includes('oral') || venueText.includes('spotlight') || venueText.includes('poster')
-        ? venue.replace(/^.*?\b(oral|spotlight|poster)\b.*$/i, '$1').toLowerCase()
-        : '';
-
-    return {
-      id: note.id,
-      title,
-      authors: listOf(content.authors),
-      abstract: normalizeWhitespace(valueOf(content.abstract)),
-      year,
-      conference: conf.id,
-      conferenceName: conf.name,
-      track: 'main',
-      subtype: presentation || 'accepted',
-      source: 'OpenReview',
-      sourceApi: apiSource,
-      sourceVenueId: venueId,
-      url: `https://openreview.net/forum?id=${note.id}`,
-      keywords: listOf(content.keywords),
-      ordinal: index + 1,
-    };
-  });
-}
-
-async function collectOpenReviewFamily() {
-  const papers = [];
-  const statuses = [];
-
-  for (const conf of OPENREVIEW_FAMILY) {
-    for (const year of range(YEAR_START, YEAR_END)) {
-      const venueId = `${conf.venuePrefix}/${year}/Conference`;
-      try {
-        const yearPapers = await collectOpenReviewVenue(conf, year);
-        papers.push(...yearPapers);
-        statuses.push({
-          conference: conf.id,
-          conferenceName: conf.name,
-          year,
-          source: 'OpenReview',
-          url: `https://openreview.net/group?id=${venueId}`,
-          status: yearPapers.length ? 'ok' : 'empty',
-          papers: yearPapers.length,
-          venueId,
-        });
-        console.log(`${conf.name} ${year}: ${yearPapers.length} papers from ${venueId}`);
-      } catch (error) {
-        statuses.push({
-          conference: conf.id,
-          conferenceName: conf.name,
-          year,
-          source: 'OpenReview',
-          url: `https://openreview.net/group?id=${venueId}`,
-          status: 'error',
-          papers: 0,
-          venueId,
-          error: error.message,
-        });
-        console.warn(`${conf.name} ${year}: ${error.message}`);
-      }
-    }
-  }
-
-  return { papers, statuses };
-}
-
-function aggregatePapers(papers, statuses) {
-  const conferences = [...new Map(papers.map((paper) => [paper.conference, paper.conferenceName])).entries()].map(
-    ([id, name]) => ({ id, name }),
-  );
-  const years = [...new Set(papers.map((paper) => paper.year))].sort((a, b) => a - b);
-  const totalsByCategory = new Map(TOPIC_TAXONOMY.map((topic) => [topic.id, 0]));
-  const matrixMap = new Map();
-  const trackMap = new Map();
-  const yearCategoryMap = new Map();
-  const conferenceCategoryMap = new Map();
-
-  for (const paper of papers) {
-    totalsByCategory.set(paper.primaryCategory, (totalsByCategory.get(paper.primaryCategory) ?? 0) + 1);
-
-    const matrixKey = `${paper.conference}:${paper.year}`;
-    if (!matrixMap.has(matrixKey)) {
-      matrixMap.set(matrixKey, {
-        conference: paper.conference,
-        conferenceName: paper.conferenceName,
-        year: paper.year,
-        total: 0,
-        tracks: { main: 0, findings: 0 },
-        categories: Object.fromEntries(TOPIC_TAXONOMY.map((topic) => [topic.id, 0])),
-      });
-    }
-    const cell = matrixMap.get(matrixKey);
-    cell.total += 1;
-    cell.tracks[paper.track] = (cell.tracks[paper.track] ?? 0) + 1;
-    cell.categories[paper.primaryCategory] = (cell.categories[paper.primaryCategory] ?? 0) + 1;
-
-    const trackKey = `${paper.conference}:${paper.year}:${paper.track}`;
-    trackMap.set(trackKey, (trackMap.get(trackKey) ?? 0) + 1);
-
-    const yearMap = yearCategoryMap.get(paper.year) ?? new Map();
-    yearMap.set(paper.primaryCategory, (yearMap.get(paper.primaryCategory) ?? 0) + 1);
-    yearCategoryMap.set(paper.year, yearMap);
-
-    const confMap = conferenceCategoryMap.get(paper.conference) ?? new Map();
-    confMap.set(paper.primaryCategory, (confMap.get(paper.primaryCategory) ?? 0) + 1);
-    conferenceCategoryMap.set(paper.conference, confMap);
-  }
-
-  const categoryTotals = TOPIC_TAXONOMY.map((topic) => ({
-    id: topic.id,
-    label: topic.label,
-    color: topic.color,
-    count: totalsByCategory.get(topic.id) ?? 0,
-    share: papers.length ? (totalsByCategory.get(topic.id) ?? 0) / papers.length : 0,
-  })).sort((a, b) => b.count - a.count);
-
-  const recentYears = years.slice(-2);
-  const baselineYears = years.slice(0, Math.min(2, years.length));
-  const countInYears = (topicId, selectedYears) =>
-    selectedYears.reduce((sum, year) => sum + (yearCategoryMap.get(year)?.get(topicId) ?? 0), 0);
-  const totalInYears = (selectedYears) =>
-    selectedYears.reduce(
-      (sum, year) =>
-        sum + [...(yearCategoryMap.get(year)?.values() ?? [])].reduce((yearSum, count) => yearSum + count, 0),
-      0,
-    );
-  const recentTotal = totalInYears(recentYears);
-  const baselineTotal = totalInYears(baselineYears);
-
-  const momentum = TOPIC_TAXONOMY.filter((topic) => topic.id !== 'other')
-    .map((topic) => {
-      const recentShare = recentTotal ? countInYears(topic.id, recentYears) / recentTotal : 0;
-      const baselineShare = baselineTotal ? countInYears(topic.id, baselineYears) / baselineTotal : 0;
-      return {
-        id: topic.id,
-        label: topic.label,
-        color: topic.color,
-        recentShare,
-        baselineShare,
-        delta: recentShare - baselineShare,
-        recentCount: countInYears(topic.id, recentYears),
-      };
-    })
-    .sort((a, b) => b.delta - a.delta);
-
-  const yearlyTopicSeries = years.map((year) => {
-    const yearMap = yearCategoryMap.get(year) ?? new Map();
-    const total = [...yearMap.values()].reduce((sum, count) => sum + count, 0);
-    return {
-      year,
-      total,
-      categories: Object.fromEntries(
-        TOPIC_TAXONOMY.map((topic) => {
-          const count = yearMap.get(topic.id) ?? 0;
-          return [topic.id, { count, share: total ? count / total : 0 }];
-        }),
-      ),
-    };
-  });
-
-  const sourceCoverage = statuses.map((status) => ({
-    ...status,
-    displayStatus:
-      status.status === 'ok'
-        ? 'Collected'
-        : status.status === 'empty'
-          ? 'No accepted list yet'
-          : status.status === 'not_published'
-            ? 'Not published'
-            : 'Check needed',
-  }));
-
+// A refresh that failed or looked unsafe keeps the cached papers and says so.
+function keepCached(conf, year, cached, previous, reason) {
+  const stillStale = previous?.status === 'stale';
+  console.warn(`${conf.name} ${year}: keeping ${cached.length} cached papers (${reason})`);
   return {
-    totalPapers: papers.length,
-    conferences,
-    years,
-    categories: TOPIC_TAXONOMY,
-    categoryTotals,
-    conferenceYearMatrix: [...matrixMap.values()].sort(
-      (a, b) => a.conferenceName.localeCompare(b.conferenceName) || a.year - b.year,
-    ),
-    trackTotals: [...trackMap.entries()].map(([key, count]) => {
-      const [conference, year, track] = key.split(':');
-      return { conference, year: Number(year), track, count };
-    }),
-    yearlyTopicSeries,
-    momentum,
-    sourceCoverage,
+    papers: cached,
+    status: {
+      ...(previous ?? baseStatus(conf, year)),
+      status: 'stale',
+      papers: cached.length,
+      // The first reason and date are kept while the failure lasts, so a flapping error message does not rewrite the file daily.
+      note: stillStale ? previous.note : reason,
+      staleSince: stillStale ? (previous.staleSince ?? TODAY) : TODAY,
+    },
+  };
+}
+
+function errorStatus(conf, year, previous, error) {
+  const stillFailing = previous?.status === 'error';
+  console.warn(`${conf.name} ${year}: ${error.message}`);
+  return {
+    ...baseStatus(conf, year),
+    status: 'error',
+    papers: 0,
+    note: stillFailing ? previous.note : describeError(error),
+    errorSince: stillFailing ? (previous.errorSince ?? TODAY) : TODAY,
+  };
+}
+
+function countByTrack(papers) {
+  const counts = new Map();
+  for (const paper of papers) counts.set(paper.track, (counts.get(paper.track) ?? 0) + 1);
+  return counts;
+}
+
+// A whole track can go missing (a volume dropped from the page) while the total still looks plausible.
+function shrunkTrack(cached, papers) {
+  const after = countByTrack(papers);
+  for (const [track, before] of countByTrack(cached)) {
+    const now = after.get(track) ?? 0;
+    if (now < before * SHRINK_GUARD) return `${track} track has ${now} papers, down from ${before}`;
+  }
+  return null;
+}
+
+function describeError(error) {
+  return error?.status ? `HTTP ${error.status}` : String(error?.message ?? error).slice(0, 160);
+}
+
+async function processAclVenue(conf, year, cached, previous) {
+  let result;
+  try {
+    result = await collectAclVenue(conf, year);
+  } catch (error) {
+    if (cached?.length) return keepCached(conf, year, cached, previous, `source request failed: ${describeError(error)}`);
+    if (error.status === 404) return { papers: [], status: emptyStatus(conf, year) };
+    return { papers: [], status: errorStatus(conf, year, previous, error) };
+  }
+
+  const { papers, volumes } = result;
+  if (!papers.length) {
+    return cached?.length
+      ? keepCached(conf, year, cached, previous, 'source returned no papers')
+      : { papers: [], status: emptyStatus(conf, year) };
+  }
+  if (cached?.length && !ALLOW_SHRINK.has(venueKey(conf, year))) {
+    const shrunk = shrunkTrack(cached, papers);
+    if (shrunk) return keepCached(conf, year, cached, previous, `source page looks incomplete: ${shrunk}`);
+  }
+
+  // A markup change can blank a field for every paper at once; what was already collected fills the gap.
+  const cachedById = new Map((cached ?? []).map((paper) => [paper.id, paper]));
+  for (const paper of papers) {
+    const known = cachedById.get(paper.id);
+    if (!known) continue;
+    if (!paper.abstract && known.abstract) paper.abstract = known.abstract;
+    if (!paper.authors.length && known.authors?.length) paper.authors = known.authors;
+  }
+
+  const status = { ...baseStatus(conf, year), status: 'ok', papers: papers.length, volumes };
+  const withoutAbstract = papers.filter((paper) => !paper.abstract).length;
+  if (withoutAbstract > papers.length * 0.2) {
+    status.withoutAbstract = withoutAbstract;
+    console.log(`::warning title=${conf.name} ${year}::${withoutAbstract} of ${papers.length} papers have no abstract; the page markup may have changed.`);
+  }
+
+  console.log(`${conf.name} ${year}: ${papers.length} papers from ${volumes.length} volumes`);
+  return { papers, status };
+}
+
+function virtualStub(conf, year, item, ordinal) {
+  return {
+    id: `${conf.id}-${year}-${item.virtualId}`,
+    title: item.title,
+    authors: [],
+    abstract: '',
+    year,
+    conference: conf.id,
+    conferenceName: conf.name,
+    track: 'main',
+    subtype: 'accepted',
+    source: 'Conference site',
+    sourceVenueId: `${conf.host}/virtual/${year}`,
+    url: virtualPaperUrl(conf, year, item.virtualId),
+    keywords: [],
+    ordinal,
+    virtualId: Number(item.virtualId),
+    detailsPending: true,
+  };
+}
+
+function applyDetail(paper, detail) {
+  paper.authors = detail.authors;
+  paper.abstract = detail.abstract;
+  paper.keywords = topicAreaKeywords(detail.topicArea);
+  if (detail.topicArea) paper.topicArea = detail.topicArea;
+  if (detail.openreviewId) paper.openreviewId = detail.openreviewId;
+  delete paper.detailsPending;
+}
+
+async function fetchDetails(conf, year, pending, budget, checkpoint) {
+  let cursor = 0;
+  let fetched = 0;
+  let consecutiveFailures = 0;
+  let aborted = false;
+
+  const worker = async () => {
+    while (!aborted && budget.remaining > 0) {
+      const paper = pending[cursor];
+      cursor += 1;
+      if (!paper) return;
+      budget.remaining -= 1;
+      try {
+        applyDetail(paper, await fetchVirtualDetail(conf, year, paper.virtualId));
+        consecutiveFailures = 0;
+        fetched += 1;
+        if (fetched % 250 === 0) console.log(`${conf.name} ${year}: details ${fetched}/${pending.length}`);
+        if (fetched % 1000 === 0) await checkpoint();
+      } catch (error) {
+        if (error.status === 404) {
+          // The page is gone; keep the listed title and stop asking for it.
+          delete paper.detailsPending;
+          paper.detailsUnavailable = true;
+          continue;
+        }
+        consecutiveFailures += 1;
+        if (consecutiveFailures >= 12) {
+          aborted = true;
+          console.warn(`${conf.name} ${year}: stopping detail requests after repeated failures (${describeError(error)})`);
+        }
+      }
+    }
+  };
+
+  await Promise.all(Array.from({ length: Math.max(1, DETAIL_CONCURRENCY) }, worker));
+  return fetched;
+}
+
+async function processVirtualVenue(conf, year, cached, previous, budget, otherTrackIds) {
+  let listing;
+  try {
+    listing = await listVirtualVenue(conf, year);
+  } catch (error) {
+    if (cached?.length) return keepCached(conf, year, cached, previous, `source request failed: ${describeError(error)}`);
+    if (error.status === 404) return { papers: [], status: emptyStatus(conf, year) };
+    return { papers: [], status: errorStatus(conf, year, previous, error) };
+  }
+
+  const key = venueKey(conf, year);
+  const { listed, excluded } = listing;
+  // Papers already identified as belonging to another track (see resolveAgainstOpenReview) are not asked about again.
+  const setAside = new Set(otherTrackIds[key] ?? []);
+  const items = listing.items.filter((item) => !setAside.has(Number(item.virtualId)));
+  if (setAside.size) excluded.other = setAside.size;
+  if (!items.length) {
+    return cached?.length
+      ? keepCached(conf, year, cached, previous, 'official list is empty')
+      : { papers: [], status: emptyStatus(conf, year) };
+  }
+  if (cached?.length && !ALLOW_SHRINK.has(key)) {
+    if (items.length < cached.length * SHRINK_GUARD) {
+      return keepCached(conf, year, cached, previous, `official list has only ${items.length} main-track papers`);
+    }
+    // If a track page came back without its posters, those papers would be counted as main-track.
+    for (const [track, before] of Object.entries(previous?.excludedTracks ?? {})) {
+      const now = excluded[track] ?? 0;
+      if (now < before * SHRINK_GUARD) {
+        return keepCached(conf, year, cached, previous, `the ${track} track listing looks incomplete (${now} papers, was ${before})`);
+      }
+    }
+  }
+
+  // The official list decides which papers exist; cached records supply everything already known about them.
+  const byVirtualId = new Map();
+  const byTitle = new Map();
+  for (const record of cached ?? []) {
+    if (record.virtualId) byVirtualId.set(String(record.virtualId), record);
+    const key = titleKey(record.title);
+    if (key && !byTitle.has(key)) byTitle.set(key, record);
+  }
+
+  const used = new Set();
+  let reused = 0;
+  let papers = items.map((item, index) => {
+    let record = byVirtualId.get(item.virtualId) ?? byTitle.get(titleKey(item.title));
+    if (record && used.has(record)) record = null;
+    if (!record) return virtualStub(conf, year, item, index + 1);
+    used.add(record);
+    reused += 1;
+    const merged = { ...record, virtualId: Number(item.virtualId) };
+    if (record.source === 'Conference site') merged.title = item.title;
+    return merged;
+  });
+
+  const pending = papers.filter((paper) => paper.detailsPending);
+  const fetched = pending.length
+    ? await fetchDetails(conf, year, pending, budget, () => writeFullShard(key, papers))
+    : 0;
+
+  // A venue-year first collected from OpenReview already has its complete main-track list. An official
+  // entry that matched nothing there is either the same paper under its camera-ready title, which its
+  // page links back to, or a paper from a track the site does not list separately (position, journal).
+  let relinked = 0;
+  const openReviewRecords = (cached ?? []).filter((record) => record.source === 'OpenReview');
+  if (openReviewRecords.length) {
+    const unmatched = new Map(openReviewRecords.filter((record) => !used.has(record)).map((record) => [record.id, record]));
+    papers = papers.flatMap((paper) => {
+      if (paper.source !== 'Conference site' || paper.detailsPending) return [paper];
+      const known = paper.openreviewId ? unmatched.get(paper.openreviewId) : null;
+      if (!known) {
+        setAside.add(paper.virtualId);
+        return [];
+      }
+      unmatched.delete(known.id);
+      relinked += 1;
+      return [{ ...known, title: paper.title, virtualId: paper.virtualId }];
+    });
+  }
+  if (setAside.size) {
+    otherTrackIds[key] = [...setAside].sort((a, b) => a - b);
+    excluded.other = setAside.size;
+  }
+  const pendingDetails = papers.filter((paper) => paper.detailsPending).length;
+
+  console.log(
+    `${conf.name} ${year}: ${papers.length} main-track papers (${reused} cached, ${fetched} fetched, ${relinked} matched by OpenReview link, ` +
+      `${setAside.size} set aside as other tracks, ${pendingDetails} awaiting details)`,
+  );
+
+  const status = {
+    ...baseStatus(conf, year),
+    status: pendingDetails ? 'partial' : 'ok',
+    papers: papers.length,
+    listed,
+  };
+  if (Object.keys(excluded).length) status.excludedTracks = excluded;
+  if (pendingDetails) status.pendingDetails = pendingDetails;
+  return { papers, status };
+}
+
+async function writeFullShard(key, papers) {
+  await writeFile(`data/full/${key}.json`, `${JSON.stringify(papers, null, 2)}\n`);
+}
+
+function classify(paper) {
+  const { primaryCategory, categories, categoryScores, ...rest } = paper;
+  const classification = classifyPaper(rest);
+  return {
+    ...rest,
+    primaryCategory: classification.primaryCategory,
+    categories: classification.categories,
+    categoryScores: classification.categoryScores,
   };
 }
 
 async function main() {
-  await mkdir('data', { recursive: true });
-  await rm('data/full', { recursive: true, force: true });
   await mkdir('data/full', { recursive: true });
-  await mkdir('public/data', { recursive: true });
+  await mkdir('public/data/papers', { recursive: true });
 
-  const [acl, openreview] = await Promise.all([collectAclFamily(), collectOpenReviewFamily()]);
-  const rawPapers = [...acl.papers, ...openreview.papers].filter((paper) => paper.title);
-  const seen = new Set();
-  const classifiedPapers = [];
-
-  for (const paper of rawPapers) {
-    const key = `${paper.source}:${paper.id}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const classification = classifyPaper(paper);
-    classifiedPapers.push({
-      ...paper,
-      primaryCategory: classification.primaryCategory,
-      categories: classification.categories,
-      categoryScores: classification.categoryScores,
-    });
-  }
-
-  classifiedPapers.sort(
-    (a, b) =>
-      a.year - b.year ||
-      a.conferenceName.localeCompare(b.conferenceName) ||
-      a.track.localeCompare(b.track) ||
-      a.title.localeCompare(b.title),
+  const previousStatuses = new Map(
+    (await readJson('data/source-status.json', [])).map((status) => [`${status.conference}-${status.year}`, status]),
   );
+  const collectionLog = await readJson('data/collection-log.json', {});
+  const otherTrackIds = await readJson('data/other-track-ids.json', {});
+  const previousSummary = await readJson('public/data/summary.json', null);
+  const years = range(YEAR_START, YEAR_END);
+  const budget = { remaining: DETAIL_BUDGET };
+  const venues = new Map();
 
-  const statuses = [...acl.statuses, ...openreview.statuses];
-  const summary = aggregatePapers(classifiedPapers, statuses);
-  const generatedAt = new Date().toISOString();
-  const compactPapers = classifiedPapers.map(compactPaper);
-  const dashboard = {
-    generatedAt,
-    yearStart: YEAR_START,
-    yearEnd: YEAR_END,
-    summary,
-    papers: compactPapers,
+  const processFamily = async (conferences, orderedYears) => {
+    for (const year of orderedYears) {
+      for (const conf of conferences) {
+        const key = venueKey(conf, year);
+        const cached = await readJson(`data/full/${key}.json`, null);
+        const previous = previousStatuses.get(key);
+        const before = cached?.length ?? 0;
+        const beforeJson = cached ? JSON.stringify(cached) : '';
+
+        let outcome;
+        if (!shouldRefresh(conf, year, cached, previous)) {
+          outcome = carryOver(conf, year, cached, previous);
+        } else if (conf.source === 'virtual') {
+          outcome = await processVirtualVenue(conf, year, cached, previous, budget, otherTrackIds);
+        } else {
+          outcome = await processAclVenue(conf, year, cached, previous);
+        }
+
+        venues.set(key, { conf, year, before, beforeJson, ...outcome });
+      }
+    }
   };
 
-  const shards = new Map();
-  for (const paper of classifiedPapers) {
-    const shardName = `${paper.conference}-${paper.year}.json`;
-    const shard = shards.get(shardName) ?? [];
-    shard.push(paper);
-    shards.set(shardName, shard);
+  // Newest years first so a limited detail budget goes to freshly published lists.
+  const newestFirst = [...years].reverse();
+  await Promise.all([
+    processFamily(CONFERENCES.filter((conf) => conf.source === 'acl'), newestFirst),
+    processFamily(CONFERENCES.filter((conf) => conf.source === 'virtual'), newestFirst),
+  ]);
+
+  const subtypes = new Set(['accepted']);
+  const allPapers = [];
+  const changes = [];
+  let anyShardChanged = false;
+
+  // The two source families finish in whatever order the network allows; everything written below
+  // follows the registry order instead, so identical data always produces identical files.
+  const orderedKeys = CONFERENCES.flatMap((conf) => years.map((year) => venueKey(conf, year)));
+  for (const key of orderedKeys) {
+    const venue = venues.get(key);
+    const seen = new Set();
+    venue.papers = venue.papers
+      .filter((paper) => {
+        if (!paper.title || seen.has(paper.id)) return false;
+        seen.add(paper.id);
+        return true;
+      })
+      .map(classify)
+      .sort((a, b) => byCodePoint(a.track, b.track) || byCodePoint(a.title, b.title) || byCodePoint(a.id, b.id));
+    venue.status.papers = venue.papers.length;
+
+    if (!venue.papers.length) continue;
+    for (const paper of venue.papers) subtypes.add(paper.subtype ?? 'accepted');
+    allPapers.push(...venue.papers);
+
+    const changed = JSON.stringify(venue.papers) !== venue.beforeJson;
+    if (changed) {
+      await writeFullShard(key, venue.papers);
+      anyShardChanged = true;
+    }
+
+    const entry = collectionLog[key] ?? { firstCollectedAt: TODAY };
+    if (changed || !collectionLog[key]) entry.lastChangedAt = TODAY;
+    entry.papers = venue.papers.length;
+    collectionLog[key] = entry;
+
+    if (!venue.before) changes.push({ venue: key, name: `${venue.conf.name} ${venue.year}`, type: 'added', before: 0, after: venue.papers.length });
+    else if (venue.before !== venue.papers.length) {
+      changes.push({ venue: key, name: `${venue.conf.name} ${venue.year}`, type: 'updated', before: venue.before, after: venue.papers.length });
+    } else if (changed) {
+      changes.push({ venue: key, name: `${venue.conf.name} ${venue.year}`, type: 'refreshed', before: venue.before, after: venue.papers.length });
+    }
   }
 
-  for (const [shardName, shardPapers] of shards) {
-    await writeFile(`data/full/${shardName}`, `${JSON.stringify(shardPapers, null, 2)}\n`);
+  const dictionaries = {
+    trackIndex: new Map(TRACKS.map((track, index) => [track.id, index])),
+    subtypeIndex: new Map([...subtypes].sort().map((subtype, index) => [subtype, index])),
+    topicIndex: new Map(TOPIC_TAXONOMY.map((topic, index) => [topic.id, index])),
+  };
+
+  const hash = createHash('sha256');
+  const written = new Set();
+  const venueSummaries = [];
+  for (const conf of CONFERENCES) {
+    for (const year of years) {
+      const key = venueKey(conf, year);
+      const venue = venues.get(key);
+      const summary = { ...venue.status };
+      if (venue.papers.length) {
+        const file = `papers/${key}.json`;
+        const body = `${JSON.stringify(compactShard(conf.id, year, venue.papers, dictionaries))}\n`;
+        await writeFile(`public/data/${file}`, body);
+        written.add(`${key}.json`);
+        hash.update(body);
+        Object.assign(summary, {
+          file,
+          bytes: Buffer.byteLength(body),
+          firstCollectedAt: collectionLog[key].firstCollectedAt,
+          lastChangedAt: collectionLog[key].lastChangedAt,
+        });
+      }
+      hash.update(JSON.stringify(venue.status));
+      venueSummaries.push(summary);
+    }
   }
 
-  await writeFile('data/papers.json', `${JSON.stringify(compactPapers, null, 2)}\n`);
+  for (const name of await readdir('public/data/papers')) {
+    if (name.endsWith('.json') && !written.has(name)) await rm(`public/data/papers/${name}`);
+  }
+
+  const categories = TOPIC_TAXONOMY.map(({ id, label, short, color }) => ({ id, label, short, color }));
+  hash.update(JSON.stringify(categories));
+  const contentHash = hash.digest('hex').slice(0, 16);
+  // The timestamp marks the last real change, so a run that finds nothing new leaves every file untouched.
+  const unchanged = !anyShardChanged && previousSummary?.contentHash === contentHash;
+  const generatedAt = unchanged ? previousSummary.generatedAt : NOW.toISOString();
+  // `changes` describes the run that last altered the data, so a quiet run rewrites nothing.
+  const previousRun = await readJson('data/run-summary.json', null);
+  const reportedChanges = unchanged && Array.isArray(previousRun?.changes) ? previousRun.changes : changes;
+
+  const statuses = venueSummaries.map(({ file, bytes, firstCollectedAt, lastChangedAt, ...status }) => status);
+  const summary = {
+    schema: 2,
+    generatedAt,
+    contentHash,
+    yearStart: YEAR_START,
+    yearEnd: YEAR_END,
+    totalPapers: allPapers.length,
+    conferences: CONFERENCES.map(({ id, name, family, host, expectedMonth, irregular }) => ({ id, name, family, host, expectedMonth, irregular })),
+    years: [...new Set(allPapers.map((paper) => paper.year))].sort((a, b) => a - b),
+    tracks: TRACKS,
+    subtypes: [...subtypes].sort(),
+    sources: SOURCES,
+    categories,
+    cube: buildCube(allPapers),
+    venues: venueSummaries,
+    emergingTerms: buildEmergingTerms(allPapers, CONFERENCES),
+  };
+
+  const topicTotals = new Map();
+  for (const paper of allPapers) topicTotals.set(paper.primaryCategory, (topicTotals.get(paper.primaryCategory) ?? 0) + 1);
+
+  await writeFile('public/data/summary.json', `${JSON.stringify(summary)}\n`);
   await writeFile('data/source-status.json', `${JSON.stringify(statuses, null, 2)}\n`);
-  await writeFile('public/data/dashboard.json', `${JSON.stringify(dashboard)}\n`);
+  await writeFile('data/collection-log.json', `${JSON.stringify(collectionLog, null, 2)}\n`);
+  await writeFile(
+    'data/other-track-ids.json',
+    `${JSON.stringify(Object.fromEntries(Object.entries(otherTrackIds).sort(([a], [b]) => byCodePoint(a, b))))}\n`,
+  );
   await writeFile(
     'data/run-summary.json',
     `${JSON.stringify(
       {
         generatedAt,
-        totalPapers: classifiedPapers.length,
+        totalPapers: allPapers.length,
         yearStart: YEAR_START,
         yearEnd: YEAR_END,
-        fullDataShards: [...shards.keys()].sort().map((name) => `data/full/${name}`),
+        changes: reportedChanges,
+        fullDataShards: [...venues.entries()]
+          .filter(([, venue]) => venue.papers.length)
+          .map(([key]) => `data/full/${key}.json`)
+          .sort(),
         collected: statuses.filter((status) => status.status === 'ok'),
-        missingOrEmpty: statuses.filter((status) => status.status !== 'ok'),
-        topCategories: summary.categoryTotals.slice(0, 10).map((topic) => ({
-          topic: getTopic(topic.id).label,
-          count: topic.count,
-          share: topic.share,
-        })),
+        needsAttention: statuses.filter((status) => ['partial', 'stale', 'error'].includes(status.status)),
+        notAvailable: statuses.filter((status) => ['upcoming', 'not_published'].includes(status.status)),
+        topCategories: [...topicTotals.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 10)
+          .map(([id, count]) => ({ topic: getTopic(id).label, count, share: count / allPapers.length })),
       },
       null,
       2,
     )}\n`,
   );
 
-  console.log(`Wrote ${classifiedPapers.length} papers to compact data plus ${shards.size} full-data shards`);
+  for (const status of statuses) {
+    if (['stale', 'error'].includes(status.status)) {
+      console.log(`::warning title=${status.conferenceName} ${status.year}::${status.status}: ${status.note ?? 'refresh failed'}`);
+    }
+  }
+  const changeText = changes.length
+    ? changes
+        .map((change) => (change.type === 'refreshed' ? `${change.name} details refreshed` : `${change.name} ${change.type} (${change.before} → ${change.after})`))
+        .join(', ')
+    : 'nothing changed';
+  console.log(`Wrote ${allPapers.length} papers across ${written.size} venue-years; ${changeText}.`);
+  if (budget.remaining <= 0) console.log('Detail budget used up; remaining papers will be completed on the next run.');
 }
 
 main().catch((error) => {
