@@ -1,87 +1,9 @@
 {
-  "generatedAt": "2026-12-12T10:22:35.066Z",
+  "generatedAt": "2026-12-13T19:59:04.674Z",
   "totalPapers": 73629,
   "yearStart": 2023,
   "yearEnd": 2026,
-  "changes": [
-    {
-      "venue": "iclr-2023",
-      "name": "ICLR 2023",
-      "type": "updated",
-      "before": 3792,
-      "after": 1573
-    },
-    {
-      "venue": "iclr-2024",
-      "name": "ICLR 2024",
-      "type": "refreshed",
-      "before": 2260,
-      "after": 2260
-    },
-    {
-      "venue": "iclr-2025",
-      "name": "ICLR 2025",
-      "type": "updated",
-      "before": 3703,
-      "after": 3702
-    },
-    {
-      "venue": "iclr-2026",
-      "name": "ICLR 2026",
-      "type": "updated",
-      "before": 5351,
-      "after": 5350
-    },
-    {
-      "venue": "icml-2023",
-      "name": "ICML 2023",
-      "type": "refreshed",
-      "before": 1828,
-      "after": 1828
-    },
-    {
-      "venue": "icml-2024",
-      "name": "ICML 2024",
-      "type": "refreshed",
-      "before": 2610,
-      "after": 2610
-    },
-    {
-      "venue": "icml-2025",
-      "name": "ICML 2025",
-      "type": "refreshed",
-      "before": 3257,
-      "after": 3257
-    },
-    {
-      "venue": "icml-2026",
-      "name": "ICML 2026",
-      "type": "updated",
-      "before": 6341,
-      "after": 6340
-    },
-    {
-      "venue": "neurips-2023",
-      "name": "NeurIPS 2023",
-      "type": "refreshed",
-      "before": 3218,
-      "after": 3218
-    },
-    {
-      "venue": "neurips-2024",
-      "name": "NeurIPS 2024",
-      "type": "updated",
-      "before": 4035,
-      "after": 4034
-    },
-    {
-      "venue": "neurips-2025",
-      "name": "NeurIPS 2025",
-      "type": "refreshed",
-      "before": 5286,
-      "after": 5286
-    }
-  ],
+  "changes": [],
   "fullDataShards": [
     "data/full/acl-2023.json",
     "data/full/acl-2024.json",
@@ -157,9 +79,9 @@
       "papers": 5350,
       "listed": 5468,
       "excludedTracks": {
-        "blog": 59,
+        "blog": 58,
         "journal": 57,
-        "other": 2
+        "other": 3
       }
     },
     {
@@ -211,8 +133,9 @@
       "papers": 6340,
       "listed": 6628,
       "excludedTracks": {
-        "position": 214,
-        "journal": 74
+        "position": 213,
+        "journal": 74,
+        "other": 1
       }
     },
     {

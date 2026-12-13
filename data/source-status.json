@@ -49,9 +49,9 @@
     "papers": 5350,
     "listed": 5468,
     "excludedTracks": {
-      "blog": 59,
+      "blog": 58,
       "journal": 57,
-      "other": 2
+      "other": 3
     }
   },
   {
@@ -103,8 +103,9 @@
     "papers": 6340,
     "listed": 6628,
     "excludedTracks": {
-      "position": 214,
-      "journal": 74
+      "position": 213,
+      "journal": 74,
+      "other": 1
     }
   },
   {
