@@ -35,8 +35,8 @@
     "papers": 3702,
     "listed": 3827,
     "excludedTracks": {
-      "blog": 50,
-      "other": 75
+      "blog": 49,
+      "other": 76
     }
   },
   {
@@ -133,7 +133,8 @@
     "listed": 4538,
     "excludedTracks": {
       "journal": 44,
-      "datasets": 460
+      "datasets": 459,
+      "other": 1
     }
   },
   {

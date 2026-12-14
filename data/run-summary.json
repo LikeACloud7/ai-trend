@@ -1,9 +1,17 @@
 {
-  "generatedAt": "2026-12-13T19:59:04.674Z",
+  "generatedAt": "2026-12-14T22:47:12.021Z",
   "totalPapers": 73629,
   "yearStart": 2023,
   "yearEnd": 2026,
-  "changes": [],
+  "changes": [
+    {
+      "venue": "acl-2026",
+      "name": "ACL 2026",
+      "type": "refreshed",
+      "before": 4459,
+      "after": 4459
+    }
+  ],
   "fullDataShards": [
     "data/full/acl-2023.json",
     "data/full/acl-2024.json",
@@ -65,8 +73,8 @@
       "papers": 3702,
       "listed": 3827,
       "excludedTracks": {
-        "blog": 50,
-        "other": 75
+        "blog": 49,
+        "other": 76
       }
     },
     {
@@ -163,7 +171,8 @@
       "listed": 4538,
       "excludedTracks": {
         "journal": 44,
-        "datasets": 460
+        "datasets": 459,
+        "other": 1
       }
     },
     {
