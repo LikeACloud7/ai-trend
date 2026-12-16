@@ -592,60 +592,6 @@
     ]
   },
   {
-    "id": "47JZSOkw5C",
-    "title": "$\\sigma$: Sigmoid Modulation for Ultra High Resolution Diffusion",
-    "authors": [
-      "Bingxuan Zhao",
-      "Qing Zhou",
-      "Yu Wang",
-      "Chuang Yang",
-      "Qi Wang"
-    ],
-    "abstract": "Diffusion Transformers (DiTs) can synthesize high-fidelity images, but training at ultra-high resolutions is expensive, making inference-time extrapolation essential. Existing methods are typically \\textit{scale-agnostic}, applying the same positional-modulation schedule regardless of target resolution. We show that this misses a scale-sensitive property of denoising: resizing shifts a fixed semantic pattern toward lower \\emph{normalized} spatial frequencies while enlarging the spatial support over which global structure must be coordinated. The latter delays structural lock-in at high resolutions, so schedules may either relax guidance before global layout has stabilized, causing \\textit{structural collapse}, or retain excessive intervention into late denoising, causing \\textit{textural degradation}. We introduce \\textbf{SigMa ($\\sigma$)}, a training-free framework that uses Sigmoid Modulation for \\textit{scale-adaptive} extrapolation through two scaling laws: \\textit{Decoupled Geometric Center Alignment} and \\textit{Iso-Variance Rate Adaptation}. Experiments show that SigMa reduces this mismatch, enabling training-free extrapolation up to 16 megapixels and achieving the best or competitive performance among the tested training-free extrapolation baselines. Code is available at \\href{https://github.com/bxuanz/SigMa.git}{github.com/bxuanz/SigMa}.",
-    "year": 2026,
-    "conference": "icml",
-    "conferenceName": "ICML",
-    "track": "main",
-    "subtype": "accepted",
-    "source": "OpenReview",
-    "sourceApi": "OpenReview API2",
-    "sourceVenueId": "ICML.cc/2026/Conference",
-    "url": "https://openreview.net/forum?id=47JZSOkw5C",
-    "keywords": [
-      "Generative Models",
-      "Diffusion Models",
-      "High-Resolution Image Synthesis",
-      "Training-Free Methods",
-      "Extrapolation"
-    ],
-    "ordinal": 4440,
-    "virtualId": 66397,
-    "primaryCategory": "generative_models",
-    "categories": [
-      "generative_models"
-    ],
-    "categoryScores": [
-      {
-        "id": "generative_models",
-        "label": "Generative Models",
-        "color": "#db2777",
-        "score": 20
-      },
-      {
-        "id": "alignment_safety",
-        "label": "Alignment, Safety & Trust",
-        "color": "#dc2626",
-        "score": 1
-      },
-      {
-        "id": "efficient_ai",
-        "label": "Efficient AI & Systems",
-        "color": "#16a34a",
-        "score": 1
-      }
-    ]
-  },
-  {
     "id": "XHZK5abtw2",
     "title": "$\\tau$-Knowledge: Evaluating Conversational Agents over Unstructured Knowledge",
     "authors": [

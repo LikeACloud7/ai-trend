@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-16T01:16:56.298Z",
-  "totalPapers": 73628,
+  "generatedAt": "2026-12-16T16:01:08.089Z",
+  "totalPapers": 73626,
   "yearStart": 2023,
   "yearEnd": 2026,
   "changes": [
@@ -8,22 +8,15 @@
       "venue": "iclr-2026",
       "name": "ICLR 2026",
       "type": "updated",
-      "before": 5350,
-      "after": 5349
+      "before": 5349,
+      "after": 5348
     },
     {
-      "venue": "acl-2026",
-      "name": "ACL 2026",
-      "type": "refreshed",
-      "before": 4459,
-      "after": 4459
-    },
-    {
-      "venue": "emnlp-2026",
-      "name": "EMNLP 2026",
-      "type": "refreshed",
-      "before": 5182,
-      "after": 5182
+      "venue": "icml-2026",
+      "name": "ICML 2026",
+      "type": "updated",
+      "before": 6340,
+      "after": 6339
     }
   ],
   "fullDataShards": [
@@ -98,12 +91,12 @@
       "source": "Conference site",
       "url": "https://iclr.cc/virtual/2026/papers.html",
       "status": "ok",
-      "papers": 5349,
+      "papers": 5348,
       "listed": 5468,
       "excludedTracks": {
         "blog": 59,
         "journal": 57,
-        "other": 3
+        "other": 4
       }
     },
     {
@@ -152,10 +145,10 @@
       "source": "Conference site",
       "url": "https://icml.cc/virtual/2026/papers.html",
       "status": "ok",
-      "papers": 6340,
+      "papers": 6339,
       "listed": 6628,
       "excludedTracks": {
-        "position": 213,
+        "position": 214,
         "journal": 74,
         "other": 1
       }
@@ -382,52 +375,52 @@
     {
       "topic": "Optimization & Theory",
       "count": 7800,
-      "share": 0.10593795838539687
+      "share": 0.10594083611767582
     },
     {
       "topic": "Evaluation & Benchmarks",
       "count": 7447,
-      "share": 0.10114358667898082
+      "share": 0.10114633417542716
     },
     {
       "topic": "LLMs & Foundation Models",
       "count": 7136,
-      "share": 0.09691965013310154
+      "share": 0.09692228288919676
     },
     {
       "topic": "Efficient AI & Systems",
       "count": 7107,
-      "share": 0.09652577823654045
+      "share": 0.09652840029337462
     },
     {
       "topic": "Alignment, Safety & Trust",
       "count": 5822,
-      "share": 0.07907317868202314
+      "share": 0.07907532665091137
     },
     {
       "topic": "Generative Models",
-      "count": 5577,
-      "share": 0.07574564024555876
+      "count": 5576,
+      "share": 0.07573411566566159
     },
     {
       "topic": "Reasoning & Planning",
       "count": 5150,
-      "share": 0.0699462161134351
+      "share": 0.0699481161546193
     },
     {
       "topic": "RL, Robotics & Control",
       "count": 4409,
-      "share": 0.059882110066822404
+      "share": 0.05988373672344009
     },
     {
       "topic": "Interpretability & Analysis",
       "count": 4030,
-      "share": 0.054734611832455045
+      "share": 0.054736098660799176
     },
     {
       "topic": "Retrieval & Knowledge",
       "count": 3824,
-      "share": 0.05193676318791764
+      "share": 0.051938174014614404
     }
   ]
 }

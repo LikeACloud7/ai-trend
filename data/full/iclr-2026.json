@@ -283871,69 +283871,6 @@
     ]
   },
   {
-    "id": "kZHSvETWdi",
-    "title": "Towards Multimodal Data-Driven Scientific Discovery Powered by LLM Agents",
-    "authors": [
-      "Fan Liu",
-      "Xiaozhao Zeng",
-      "Hao Liu"
-    ],
-    "abstract": "Recent advances in large language models (LLMs) have enabled agents that automate scientific discovery by interpreting data, generating analysis pipelines, and executing them with computational tools. However, existing benchmarks remain largely limited to unimodal datasets and slice-level tasks, overlooking the fact that real discovery requires multimodal integration, modeling, and hypothesis-driven reasoning. To address this gap, we introduce MoSciBench, the first benchmark for multimodal scientific discovery, constructed from peer-reviewed studies through a principled four-stage pipeline. MoSciBench spans six scientific domains, seven data modalities, and five categories of discovery questions, yielding 88 individual, end-to-end, data-driven tasks. Each task is designed as a cross-modal hypothesis verification workflow, requiring agents to align and integrate heterogeneous datasets before modeling and reasoning. We further evaluate four representative agent frameworks across multiple LLM families. Results show that multimodal discovery is substantially harder than unimodal tasks: even the strongest agents achieve only 48.94\\% accuracy, with over 60\\% of failures due to cross-modal alignment. Lightweight workflow scaffolding consistently improves performance, reducing alignment errors by 5–10\\% and raising accuracy by 5.7\\% on average. Our benchmark and evaluation framework thus establish a rigorous testbed for advancing LLM agents toward realistic, multimodal scientific discovery.",
-    "year": 2026,
-    "conference": "iclr",
-    "conferenceName": "ICLR",
-    "track": "main",
-    "subtype": "poster",
-    "source": "OpenReview",
-    "sourceApi": "OpenReview API2",
-    "sourceVenueId": "ICLR.cc/2026/Conference",
-    "url": "https://openreview.net/forum?id=kZHSvETWdi",
-    "keywords": [
-      "Data-driven Scientific Discovery",
-      "LLM Agent"
-    ],
-    "ordinal": 1542,
-    "virtualId": 10007776,
-    "primaryCategory": "agents_tools",
-    "categories": [
-      "agents_tools",
-      "llms",
-      "multimodal"
-    ],
-    "categoryScores": [
-      {
-        "id": "agents_tools",
-        "label": "Agents & Tool Use",
-        "color": "#0f766e",
-        "score": 16
-      },
-      {
-        "id": "llms",
-        "label": "LLMs & Foundation Models",
-        "color": "#2563eb",
-        "score": 11
-      },
-      {
-        "id": "multimodal",
-        "label": "Multimodal & Vision-Language",
-        "color": "#7c3aed",
-        "score": 11
-      },
-      {
-        "id": "evaluation",
-        "label": "Evaluation & Benchmarks",
-        "color": "#4f46e5",
-        "score": 3
-      },
-      {
-        "id": "reasoning",
-        "label": "Reasoning & Planning",
-        "color": "#9333ea",
-        "score": 2
-      }
-    ]
-  },
-  {
     "id": "fNFbGqu6Rg",
     "title": "Towards Multimodal Time Series Anomaly Detection with Semantic Alignment and Condensed Interaction",
     "authors": [
