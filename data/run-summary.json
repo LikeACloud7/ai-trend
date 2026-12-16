@@ -1,15 +1,29 @@
 {
-  "generatedAt": "2026-12-14T22:47:12.021Z",
-  "totalPapers": 73629,
+  "generatedAt": "2026-12-16T01:16:56.298Z",
+  "totalPapers": 73628,
   "yearStart": 2023,
   "yearEnd": 2026,
   "changes": [
+    {
+      "venue": "iclr-2026",
+      "name": "ICLR 2026",
+      "type": "updated",
+      "before": 5350,
+      "after": 5349
+    },
     {
       "venue": "acl-2026",
       "name": "ACL 2026",
       "type": "refreshed",
       "before": 4459,
       "after": 4459
+    },
+    {
+      "venue": "emnlp-2026",
+      "name": "EMNLP 2026",
+      "type": "refreshed",
+      "before": 5182,
+      "after": 5182
     }
   ],
   "fullDataShards": [
@@ -84,10 +98,10 @@
       "source": "Conference site",
       "url": "https://iclr.cc/virtual/2026/papers.html",
       "status": "ok",
-      "papers": 5350,
+      "papers": 5349,
       "listed": 5468,
       "excludedTracks": {
-        "blog": 58,
+        "blog": 59,
         "journal": 57,
         "other": 3
       }
@@ -368,52 +382,52 @@
     {
       "topic": "Optimization & Theory",
       "count": 7800,
-      "share": 0.10593651957788372
+      "share": 0.10593795838539687
     },
     {
       "topic": "Evaluation & Benchmarks",
       "count": 7447,
-      "share": 0.10114221298673078
+      "share": 0.10114358667898082
     },
     {
       "topic": "LLMs & Foundation Models",
       "count": 7136,
-      "share": 0.09691833380868951
+      "share": 0.09691965013310154
     },
     {
       "topic": "Efficient AI & Systems",
       "count": 7107,
-      "share": 0.09652446726154097
+      "share": 0.09652577823654045
     },
     {
       "topic": "Alignment, Safety & Trust",
       "count": 5822,
-      "share": 0.07907210474133833
+      "share": 0.07907317868202314
     },
     {
       "topic": "Generative Models",
       "count": 5577,
-      "share": 0.07574461149818686
+      "share": 0.07574564024555876
     },
     {
       "topic": "Reasoning & Planning",
-      "count": 5151,
-      "share": 0.06995884773662552
+      "count": 5150,
+      "share": 0.0699462161134351
     },
     {
       "topic": "RL, Robotics & Control",
       "count": 4409,
-      "share": 0.05988129677165247
+      "share": 0.059882110066822404
     },
     {
       "topic": "Interpretability & Analysis",
       "count": 4030,
-      "share": 0.05473386844857325
+      "share": 0.054734611832455045
     },
     {
       "topic": "Retrieval & Knowledge",
       "count": 3824,
-      "share": 0.051936057803311196
+      "share": 0.05193676318791764
     }
   ]
 }

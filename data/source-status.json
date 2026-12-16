@@ -46,10 +46,10 @@
     "source": "Conference site",
     "url": "https://iclr.cc/virtual/2026/papers.html",
     "status": "ok",
-    "papers": 5350,
+    "papers": 5349,
     "listed": 5468,
     "excludedTracks": {
-      "blog": 58,
+      "blog": 59,
       "journal": 57,
       "other": 3
     }
