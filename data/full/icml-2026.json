@@ -222282,63 +222282,6 @@
     ]
   },
   {
-    "id": "xrUgA8PrNN",
-    "title": "On the Sharp Input-Output Analysis of Nonlinear Systems under Adversarial Attacks",
-    "authors": [
-      "Jihun Kim",
-      "Yuchen Fang",
-      "Javad Lavaei"
-    ],
-    "abstract": "This paper is concerned with learning the input-output mapping of general nonlinear dynamical systems. While the existing literature focuses on Gaussian inputs and benign disturbances, we significantly broaden the scope of admissible control inputs and allow correlated, nonzero-mean, adversarial disturbances. With our reformulation as a linear combination of basis functions, we prove that the $\\ell_2$-norm estimator overcomes the challenges posed by an adversary with access to the full information history, provided that the attack times are sparse, *i.e.*, the probability that the system is under adversarial attack at a given time is smaller than a certain threshold. We provide an estimation error bound that decays with the input memory length and prove its optimality by constructing a problem instance that suffers from the same bound under probabilistic adversarial attacks. Our work provides a sharp input-output analysis for a generic nonlinear and partially observed system under significantly generalized assumptions compared to existing works.",
-    "year": 2026,
-    "conference": "icml",
-    "conferenceName": "ICML",
-    "track": "main",
-    "subtype": "spotlight",
-    "source": "OpenReview",
-    "sourceApi": "OpenReview API2",
-    "sourceVenueId": "ICML.cc/2026/Conference",
-    "url": "https://openreview.net/forum?id=xrUgA8PrNN",
-    "keywords": [
-      "Nonlinear System Identification",
-      "Input-Output Analysis",
-      "Probabilistic Adversarial Attacks"
-    ],
-    "ordinal": 2673,
-    "virtualId": 60664,
-    "primaryCategory": "interpretability",
-    "categories": [
-      "interpretability",
-      "optimization_theory"
-    ],
-    "categoryScores": [
-      {
-        "id": "interpretability",
-        "label": "Interpretability & Analysis",
-        "color": "#be123c",
-        "score": 10
-      },
-      {
-        "id": "optimization_theory",
-        "label": "Optimization & Theory",
-        "color": "#475569",
-        "score": 5
-      },
-      {
-        "id": "retrieval_knowledge",
-        "label": "Retrieval & Knowledge",
-        "color": "#0891b2",
-        "score": 1
-      },
-      {
-        "id": "rl_robotics",
-        "label": "RL, Robotics & Control",
-        "color": "#ea580c",
-        "score": 1
-      }
-    ]
-  },
-  {
     "id": "n3ilFhSRIx",
     "title": "On the Spectral Unreachability of Brain Graph Learning",
     "authors": [

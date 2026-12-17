@@ -1,22 +1,15 @@
 {
-  "generatedAt": "2026-12-16T16:01:08.089Z",
-  "totalPapers": 73626,
+  "generatedAt": "2026-12-17T11:44:07.372Z",
+  "totalPapers": 73625,
   "yearStart": 2023,
   "yearEnd": 2026,
   "changes": [
     {
-      "venue": "iclr-2026",
-      "name": "ICLR 2026",
-      "type": "updated",
-      "before": 5349,
-      "after": 5348
-    },
-    {
       "venue": "icml-2026",
       "name": "ICML 2026",
       "type": "updated",
-      "before": 6340,
-      "after": 6339
+      "before": 6339,
+      "after": 6338
     }
   ],
   "fullDataShards": [
@@ -94,9 +87,9 @@
       "papers": 5348,
       "listed": 5468,
       "excludedTracks": {
-        "blog": 59,
+        "blog": 58,
         "journal": 57,
-        "other": 4
+        "other": 5
       }
     },
     {
@@ -145,12 +138,12 @@
       "source": "Conference site",
       "url": "https://icml.cc/virtual/2026/papers.html",
       "status": "ok",
-      "papers": 6339,
+      "papers": 6338,
       "listed": 6628,
       "excludedTracks": {
         "position": 214,
         "journal": 74,
-        "other": 1
+        "other": 2
       }
     },
     {
@@ -375,52 +368,52 @@
     {
       "topic": "Optimization & Theory",
       "count": 7800,
-      "share": 0.10594083611767582
+      "share": 0.10594227504244483
     },
     {
       "topic": "Evaluation & Benchmarks",
       "count": 7447,
-      "share": 0.10114633417542716
+      "share": 0.10114770797962648
     },
     {
       "topic": "LLMs & Foundation Models",
       "count": 7136,
-      "share": 0.09692228288919676
+      "share": 0.09692359932088285
     },
     {
       "topic": "Efficient AI & Systems",
       "count": 7107,
-      "share": 0.09652840029337462
+      "share": 0.09652971137521223
     },
     {
       "topic": "Alignment, Safety & Trust",
       "count": 5822,
-      "share": 0.07907532665091137
+      "share": 0.07907640067911714
     },
     {
       "topic": "Generative Models",
       "count": 5576,
-      "share": 0.07573411566566159
+      "share": 0.07573514431239389
     },
     {
       "topic": "Reasoning & Planning",
       "count": 5150,
-      "share": 0.0699481161546193
+      "share": 0.0699490662139219
     },
     {
       "topic": "RL, Robotics & Control",
       "count": 4409,
-      "share": 0.05988373672344009
+      "share": 0.059884550084889646
     },
     {
       "topic": "Interpretability & Analysis",
-      "count": 4030,
-      "share": 0.054736098660799176
+      "count": 4029,
+      "share": 0.054723259762309
     },
     {
       "topic": "Retrieval & Knowledge",
       "count": 3824,
-      "share": 0.051938174014614404
+      "share": 0.051938879456706284
     }
   ]
 }
