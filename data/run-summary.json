@@ -1,17 +1,9 @@
 {
-  "generatedAt": "2026-12-17T11:44:07.372Z",
+  "generatedAt": "2026-12-18T11:24:16.791Z",
   "totalPapers": 73625,
   "yearStart": 2023,
   "yearEnd": 2026,
-  "changes": [
-    {
-      "venue": "icml-2026",
-      "name": "ICML 2026",
-      "type": "updated",
-      "before": 6339,
-      "after": 6338
-    }
-  ],
+  "changes": [],
   "fullDataShards": [
     "data/full/acl-2023.json",
     "data/full/acl-2024.json",
@@ -141,9 +133,9 @@
       "papers": 6338,
       "listed": 6628,
       "excludedTracks": {
-        "position": 214,
+        "position": 213,
         "journal": 74,
-        "other": 2
+        "other": 3
       }
     },
     {
