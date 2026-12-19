@@ -167771,67 +167771,6 @@
     ]
   },
   {
-    "id": "neurips-2026-152499",
-    "title": "Grounding Driving VLA via Inverse Kinematics",
-    "authors": [
-      "Junsung Park",
-      "Hyunjung Shim"
-    ],
-    "abstract": "Counterfactual obstacle insertion exposes blind planning in representative Driving VLAs: their trajectories remain largely unchanged despite a vehicle appearing directly ahead. An empirically calibrated bias-variance analysis identifies how ego-predictable training examples admit a shortcut through ego status and commands. We address this failure with an inverse-kinematics-inspired architecture that anchors trajectory decoding on current and predicted future visual states. First, a next visual state prediction objective that requires the LLM to predict the future visual scene provides dense visual supervision and suppresses shortcut paths. Second, a separate Inverse Kinematics Network (a cross-attention-based conditional diffusion model) that takes only the current and future visual states as input is designed to suppress reliance on ego status and textual shortcuts during trajectory decoding. Our 0.5B model achieves state-of-the-art trajectory planning performance on NAVSIM-v1, NAVSIM-v2, and nuScenes using cameras alone, without LiDAR or a BEV encoder. Against the matched OpenDriveVLA* baseline, it improves NAVSIM PDMS and EPDMS by 19.0 and 20.4 points, respectively. Controlled ablations and intervention analyses support improved use of visual features, with future-state prediction sharpening hazard-specific responses.",
-    "year": 2026,
-    "conference": "neurips",
-    "conferenceName": "NeurIPS",
-    "track": "main",
-    "subtype": "accepted",
-    "source": "Conference site",
-    "sourceVenueId": "neurips.cc/virtual/2026",
-    "url": "https://neurips.cc/virtual/2026/poster/152499",
-    "keywords": [
-      "Applications",
-      "Robotics"
-    ],
-    "ordinal": 4379,
-    "virtualId": 152499,
-    "topicArea": "Applications:Robotics",
-    "primaryCategory": "rl_robotics",
-    "categories": [
-      "rl_robotics",
-      "reasoning"
-    ],
-    "categoryScores": [
-      {
-        "id": "rl_robotics",
-        "label": "RL, Robotics & Control",
-        "color": "#ea580c",
-        "score": 4
-      },
-      {
-        "id": "reasoning",
-        "label": "Reasoning & Planning",
-        "color": "#9333ea",
-        "score": 2
-      },
-      {
-        "id": "llms",
-        "label": "LLMs & Foundation Models",
-        "color": "#2563eb",
-        "score": 1
-      },
-      {
-        "id": "alignment_safety",
-        "label": "Alignment, Safety & Trust",
-        "color": "#dc2626",
-        "score": 1
-      },
-      {
-        "id": "generative_models",
-        "label": "Generative Models",
-        "color": "#db2777",
-        "score": 1
-      }
-    ]
-  },
-  {
     "id": "neurips-2026-154493",
     "title": "Grounding Multimodal Reasoning with Evidence-Ablated Negatives",
     "authors": [

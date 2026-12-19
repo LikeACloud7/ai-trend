@@ -1,9 +1,24 @@
 {
-  "generatedAt": "2026-12-18T11:24:16.791Z",
-  "totalPapers": 73625,
+  "generatedAt": "2026-12-19T10:49:51.958Z",
+  "totalPapers": 73623,
   "yearStart": 2023,
   "yearEnd": 2026,
-  "changes": [],
+  "changes": [
+    {
+      "venue": "iclr-2026",
+      "name": "ICLR 2026",
+      "type": "updated",
+      "before": 5348,
+      "after": 5347
+    },
+    {
+      "venue": "neurips-2026",
+      "name": "NeurIPS 2026",
+      "type": "updated",
+      "before": 7911,
+      "after": 7910
+    }
+  ],
   "fullDataShards": [
     "data/full/acl-2023.json",
     "data/full/acl-2024.json",
@@ -76,10 +91,10 @@
       "source": "Conference site",
       "url": "https://iclr.cc/virtual/2026/papers.html",
       "status": "ok",
-      "papers": 5348,
+      "papers": 5347,
       "listed": 5468,
       "excludedTracks": {
-        "blog": 58,
+        "blog": 59,
         "journal": 57,
         "other": 5
       }
@@ -189,8 +204,8 @@
       "source": "Conference site",
       "url": "https://neurips.cc/virtual/2026/papers.html",
       "status": "ok",
-      "papers": 7911,
-      "listed": 9141,
+      "papers": 7910,
+      "listed": 9140,
       "excludedTracks": {
         "datasets": 970,
         "position": 137,
@@ -360,52 +375,52 @@
     {
       "topic": "Optimization & Theory",
       "count": 7800,
-      "share": 0.10594227504244483
+      "share": 0.10594515300924982
     },
     {
       "topic": "Evaluation & Benchmarks",
       "count": 7447,
-      "share": 0.10114770797962648
+      "share": 0.10115045569998506
     },
     {
       "topic": "LLMs & Foundation Models",
-      "count": 7136,
-      "share": 0.09692359932088285
+      "count": 7135,
+      "share": 0.09691264957961507
     },
     {
       "topic": "Efficient AI & Systems",
       "count": 7107,
-      "share": 0.09652971137521223
+      "share": 0.09653233364573571
     },
     {
       "topic": "Alignment, Safety & Trust",
       "count": 5822,
-      "share": 0.07907640067911714
+      "share": 0.07907854882305801
     },
     {
       "topic": "Generative Models",
       "count": 5576,
-      "share": 0.07573514431239389
+      "share": 0.07573720168968937
     },
     {
       "topic": "Reasoning & Planning",
       "count": 5150,
-      "share": 0.0699490662139219
+      "share": 0.06995096640995341
     },
     {
       "topic": "RL, Robotics & Control",
-      "count": 4409,
-      "share": 0.059884550084889646
+      "count": 4408,
+      "share": 0.05987259416215041
     },
     {
       "topic": "Interpretability & Analysis",
       "count": 4029,
-      "share": 0.054723259762309
+      "share": 0.05472474634285481
     },
     {
       "topic": "Retrieval & Knowledge",
       "count": 3824,
-      "share": 0.051938879456706284
+      "share": 0.05194029039838094
     }
   ]
 }

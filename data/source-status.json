@@ -46,10 +46,10 @@
     "source": "Conference site",
     "url": "https://iclr.cc/virtual/2026/papers.html",
     "status": "ok",
-    "papers": 5348,
+    "papers": 5347,
     "listed": 5468,
     "excludedTracks": {
-      "blog": 58,
+      "blog": 59,
       "journal": 57,
       "other": 5
     }
@@ -159,8 +159,8 @@
     "source": "Conference site",
     "url": "https://neurips.cc/virtual/2026/papers.html",
     "status": "ok",
-    "papers": 7911,
-    "listed": 9141,
+    "papers": 7910,
+    "listed": 9140,
     "excludedTracks": {
       "datasets": 970,
       "position": 137,
