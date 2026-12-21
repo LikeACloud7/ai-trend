@@ -1,15 +1,57 @@
 {
-  "generatedAt": "2026-12-20T10:53:07.537Z",
-  "totalPapers": 73622,
+  "generatedAt": "2026-12-21T13:04:22.670Z",
+  "totalPapers": 73618,
   "yearStart": 2023,
   "yearEnd": 2026,
   "changes": [
     {
+      "venue": "iclr-2025",
+      "name": "ICLR 2025",
+      "type": "updated",
+      "before": 3702,
+      "after": 3701
+    },
+    {
       "venue": "iclr-2026",
       "name": "ICLR 2026",
       "type": "updated",
-      "before": 5347,
-      "after": 5346
+      "before": 5346,
+      "after": 5345
+    },
+    {
+      "venue": "neurips-2023",
+      "name": "NeurIPS 2023",
+      "type": "updated",
+      "before": 3218,
+      "after": 3217
+    },
+    {
+      "venue": "neurips-2024",
+      "name": "NeurIPS 2024",
+      "type": "updated",
+      "before": 4034,
+      "after": 4033
+    },
+    {
+      "venue": "acl-2024",
+      "name": "ACL 2024",
+      "type": "refreshed",
+      "before": 1915,
+      "after": 1915
+    },
+    {
+      "venue": "acl-2025",
+      "name": "ACL 2025",
+      "type": "refreshed",
+      "before": 3086,
+      "after": 3086
+    },
+    {
+      "venue": "emnlp-2024",
+      "name": "EMNLP 2024",
+      "type": "refreshed",
+      "before": 2271,
+      "after": 2271
     }
   ],
   "fullDataShards": [
@@ -70,10 +112,10 @@
       "source": "Conference site",
       "url": "https://iclr.cc/virtual/2025/papers.html",
       "status": "ok",
-      "papers": 3702,
+      "papers": 3701,
       "listed": 3827,
       "excludedTracks": {
-        "blog": 49,
+        "blog": 50,
         "other": 76
       }
     },
@@ -84,12 +126,12 @@
       "source": "Conference site",
       "url": "https://iclr.cc/virtual/2026/papers.html",
       "status": "ok",
-      "papers": 5346,
+      "papers": 5345,
       "listed": 5468,
       "excludedTracks": {
         "blog": 59,
         "journal": 57,
-        "other": 6
+        "other": 7
       }
     },
     {
@@ -153,10 +195,10 @@
       "source": "Conference site",
       "url": "https://neurips.cc/virtual/2023/papers.html",
       "status": "ok",
-      "papers": 3218,
+      "papers": 3217,
       "listed": 3585,
       "excludedTracks": {
-        "datasets": 322,
+        "datasets": 323,
         "journal": 45
       }
     },
@@ -167,11 +209,11 @@
       "source": "Conference site",
       "url": "https://neurips.cc/virtual/2024/papers.html",
       "status": "ok",
-      "papers": 4034,
+      "papers": 4033,
       "listed": 4538,
       "excludedTracks": {
         "journal": 44,
-        "datasets": 459,
+        "datasets": 460,
         "other": 1
       }
     },
@@ -368,52 +410,52 @@
     {
       "topic": "Optimization & Theory",
       "count": 7800,
-      "share": 0.10594659205128902
+      "share": 0.1059523486103942
     },
     {
       "topic": "Evaluation & Benchmarks",
       "count": 7447,
-      "share": 0.10115182961614735
+      "share": 0.101157325654052
     },
     {
       "topic": "LLMs & Foundation Models",
-      "count": 7135,
-      "share": 0.09691396593409579
+      "count": 7134,
+      "share": 0.096905648075199
     },
     {
       "topic": "Efficient AI & Systems",
       "count": 7107,
-      "share": 0.09653364483442449
+      "share": 0.0965388899453938
     },
     {
       "topic": "Alignment, Safety & Trust",
       "count": 5821,
-      "share": 0.07906604004237863
+      "share": 0.07907033605911598
     },
     {
       "topic": "Generative Models",
-      "count": 5576,
-      "share": 0.07573823042025482
+      "count": 5575,
+      "share": 0.07572876198755739
     },
     {
       "topic": "Reasoning & Planning",
       "count": 5150,
-      "share": 0.06995191654668441
+      "share": 0.06995571735173463
     },
     {
       "topic": "RL, Robotics & Control",
-      "count": 4408,
-      "share": 0.059873407405395124
+      "count": 4407,
+      "share": 0.059863076964872725
     },
     {
       "topic": "Interpretability & Analysis",
-      "count": 4029,
-      "share": 0.054725489663415824
+      "count": 4028,
+      "share": 0.05471487951316254
     },
     {
       "topic": "Retrieval & Knowledge",
       "count": 3824,
-      "share": 0.05194099589796528
+      "share": 0.051943818087967615
     }
   ]
 }

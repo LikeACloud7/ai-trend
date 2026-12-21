@@ -32,10 +32,10 @@
     "source": "Conference site",
     "url": "https://iclr.cc/virtual/2025/papers.html",
     "status": "ok",
-    "papers": 3702,
+    "papers": 3701,
     "listed": 3827,
     "excludedTracks": {
-      "blog": 49,
+      "blog": 50,
       "other": 76
     }
   },
@@ -46,12 +46,12 @@
     "source": "Conference site",
     "url": "https://iclr.cc/virtual/2026/papers.html",
     "status": "ok",
-    "papers": 5346,
+    "papers": 5345,
     "listed": 5468,
     "excludedTracks": {
       "blog": 59,
       "journal": 57,
-      "other": 6
+      "other": 7
     }
   },
   {
@@ -115,10 +115,10 @@
     "source": "Conference site",
     "url": "https://neurips.cc/virtual/2023/papers.html",
     "status": "ok",
-    "papers": 3218,
+    "papers": 3217,
     "listed": 3585,
     "excludedTracks": {
-      "datasets": 322,
+      "datasets": 323,
       "journal": 45
     }
   },
@@ -129,11 +129,11 @@
     "source": "Conference site",
     "url": "https://neurips.cc/virtual/2024/papers.html",
     "status": "ok",
-    "papers": 4034,
+    "papers": 4033,
     "listed": 4538,
     "excludedTracks": {
       "journal": 44,
-      "datasets": 459,
+      "datasets": 460,
       "other": 1
     }
   },

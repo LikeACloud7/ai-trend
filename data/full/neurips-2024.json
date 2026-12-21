@@ -113085,51 +113085,6 @@
     ]
   },
   {
-    "id": "yPPNi7vc7n",
-    "title": "Local Curvature Smoothing with Stein's Identity for Efficient Score Matching",
-    "authors": [
-      "GENKI OSADA",
-      "Makoto Shing",
-      "Takashi Nishide"
-    ],
-    "abstract": "The training of score-based diffusion models (SDMs) is based on score matching. The challenge of score matching is that it includes a computationally expensive Jacobian trace. While several methods have been proposed to avoid this computation, each has drawbacks, such as instability during training and approximating the learning as learning a denoising vector field rather than a true score. We propose a novel score matching variant, local curvature smoothing with Stein's identity (LCSS). The LCSS bypasses the Jacobian trace by applying Stein's identity, enabling regularization effectiveness and efficient computation. We show that LCSS surpasses existing methods in sample generation performance and matches the performance of denoising score matching, widely adopted by most SDMs, in evaluations such as FID, Inception score, and bits per dimension. Furthermore, we show that LCSS enables realistic image generation even at a high resolution of $1024 \\times 1024$.",
-    "year": 2024,
-    "conference": "neurips",
-    "conferenceName": "NeurIPS",
-    "track": "main",
-    "subtype": "poster",
-    "source": "OpenReview",
-    "sourceApi": "OpenReview API2",
-    "sourceVenueId": "NeurIPS.cc/2024/Conference",
-    "url": "https://openreview.net/forum?id=yPPNi7vc7n",
-    "keywords": [
-      "Score matching",
-      "score-based generative models",
-      "diffusion models"
-    ],
-    "ordinal": 2304,
-    "virtualId": 93024,
-    "primaryCategory": "generative_models",
-    "categories": [
-      "generative_models",
-      "efficient_ai"
-    ],
-    "categoryScores": [
-      {
-        "id": "generative_models",
-        "label": "Generative Models",
-        "color": "#db2777",
-        "score": 17
-      },
-      {
-        "id": "efficient_ai",
-        "label": "Efficient AI & Systems",
-        "color": "#16a34a",
-        "score": 6
-      }
-    ]
-  },
-  {
     "id": "QEmsZoQ45M",
     "title": "Local Linearity: the Key for No-regret Reinforcement Learning in Continuous MDPs",
     "authors": [

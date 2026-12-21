@@ -130118,55 +130118,6 @@
     ]
   },
   {
-    "id": "M992mjgKzI",
-    "title": "OGBench: Benchmarking Offline Goal-Conditioned RL",
-    "authors": [
-      "Seohong Park",
-      "Kevin Frans",
-      "Benjamin Eysenbach",
-      "Sergey Levine"
-    ],
-    "abstract": "Offline goal-conditioned reinforcement learning (GCRL) is a major problem in reinforcement learning (RL) because it provides a simple, unsupervised, and domain-agnostic way to acquire diverse behaviors and representations from unlabeled data without rewards. Despite the importance of this setting, we lack a standard benchmark that can systematically evaluate the capabilities of offline GCRL algorithms. In this work, we propose OGBench, a new, high-quality benchmark for algorithms research in offline goal-conditioned RL. OGBench consists of 8 types of environments, 85 datasets, and reference implementations of 6 representative offline GCRL algorithms. We have designed these challenging and realistic environments and datasets to directly probe different capabilities of algorithms, such as stitching, long-horizon reasoning, and the ability to handle high-dimensional inputs and stochasticity. While representative algorithms may rank similarly on prior benchmarks, our experiments reveal stark strengths and weaknesses in these different capabilities, providing a strong foundation for building new algorithms. Project page: https://seohong.me/projects/ogbench",
-    "year": 2025,
-    "conference": "iclr",
-    "conferenceName": "ICLR",
-    "track": "main",
-    "subtype": "poster",
-    "source": "OpenReview",
-    "sourceApi": "OpenReview API2",
-    "sourceVenueId": "ICLR.cc/2025/Conference",
-    "url": "https://openreview.net/forum?id=M992mjgKzI",
-    "keywords": [
-      "reinforcement learning"
-    ],
-    "ordinal": 2287,
-    "virtualId": 29950,
-    "primaryCategory": "rl_robotics",
-    "categories": [
-      "rl_robotics"
-    ],
-    "categoryScores": [
-      {
-        "id": "rl_robotics",
-        "label": "RL, Robotics & Control",
-        "color": "#ea580c",
-        "score": 13
-      },
-      {
-        "id": "evaluation",
-        "label": "Evaluation & Benchmarks",
-        "color": "#4f46e5",
-        "score": 2
-      },
-      {
-        "id": "reasoning",
-        "label": "Reasoning & Planning",
-        "color": "#9333ea",
-        "score": 1
-      }
-    ]
-  },
-  {
     "id": "xXTkbTBmqq",
     "title": "OLMoE: Open Mixture-of-Experts Language Models",
     "authors": [

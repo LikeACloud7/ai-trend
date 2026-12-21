@@ -6,12 +6,12 @@
   },
   "acl-2024": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-12",
+    "lastChangedAt": "2026-12-21",
     "papers": 1915
   },
   "acl-2025": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-12",
+    "lastChangedAt": "2026-12-21",
     "papers": 3086
   },
   "acl-2026": {
@@ -26,7 +26,7 @@
   },
   "emnlp-2024": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-12",
+    "lastChangedAt": "2026-12-21",
     "papers": 2271
   },
   "emnlp-2025": {
@@ -51,13 +51,13 @@
   },
   "iclr-2025": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-12",
-    "papers": 3702
+    "lastChangedAt": "2026-12-21",
+    "papers": 3701
   },
   "iclr-2026": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-20",
-    "papers": 5346
+    "lastChangedAt": "2026-12-21",
+    "papers": 5345
   },
   "icml-2023": {
     "firstCollectedAt": "2026-05-14",
@@ -91,13 +91,13 @@
   },
   "neurips-2023": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-12",
-    "papers": 3218
+    "lastChangedAt": "2026-12-21",
+    "papers": 3217
   },
   "neurips-2024": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-12",
-    "papers": 4034
+    "lastChangedAt": "2026-12-21",
+    "papers": 4033
   },
   "neurips-2025": {
     "firstCollectedAt": "2026-05-14",
