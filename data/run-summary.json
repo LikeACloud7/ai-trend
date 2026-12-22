@@ -1,29 +1,17 @@
 {
-  "generatedAt": "2026-12-22T12:45:58.258Z",
-  "totalPapers": 73616,
+  "generatedAt": "2026-12-22T13:43:55.856Z",
+  "totalPapers": 63046,
   "yearStart": 2023,
   "yearEnd": 2026,
-  "changes": [
-    {
-      "venue": "iclr-2026",
-      "name": "ICLR 2026",
-      "type": "updated",
-      "before": 5345,
-      "after": 5344
-    },
-    {
-      "venue": "icml-2026",
-      "name": "ICML 2026",
-      "type": "updated",
-      "before": 6338,
-      "after": 6337
-    }
-  ],
+  "changes": [],
   "fullDataShards": [
     "data/full/acl-2023.json",
     "data/full/acl-2024.json",
     "data/full/acl-2025.json",
     "data/full/acl-2026.json",
+    "data/full/colm-2024.json",
+    "data/full/colm-2025.json",
+    "data/full/colm-2026.json",
     "data/full/emnlp-2023.json",
     "data/full/emnlp-2024.json",
     "data/full/emnlp-2025.json",
@@ -44,175 +32,6 @@
     "data/full/neurips-2026.json"
   ],
   "collected": [
-    {
-      "conference": "iclr",
-      "conferenceName": "ICLR",
-      "year": 2023,
-      "source": "Conference site",
-      "url": "https://iclr.cc/virtual/2023/papers.html",
-      "status": "ok",
-      "papers": 1573,
-      "listed": 1584,
-      "excludedTracks": {
-        "other": 11
-      }
-    },
-    {
-      "conference": "iclr",
-      "conferenceName": "ICLR",
-      "year": 2024,
-      "source": "Conference site",
-      "url": "https://iclr.cc/virtual/2024/papers.html",
-      "status": "ok",
-      "papers": 2260,
-      "listed": 2296,
-      "excludedTracks": {
-        "other": 36
-      }
-    },
-    {
-      "conference": "iclr",
-      "conferenceName": "ICLR",
-      "year": 2025,
-      "source": "Conference site",
-      "url": "https://iclr.cc/virtual/2025/papers.html",
-      "status": "ok",
-      "papers": 3701,
-      "listed": 3827,
-      "excludedTracks": {
-        "blog": 50,
-        "other": 76
-      }
-    },
-    {
-      "conference": "iclr",
-      "conferenceName": "ICLR",
-      "year": 2026,
-      "source": "Conference site",
-      "url": "https://iclr.cc/virtual/2026/papers.html",
-      "status": "ok",
-      "papers": 5344,
-      "listed": 5468,
-      "excludedTracks": {
-        "blog": 59,
-        "journal": 57,
-        "other": 8
-      }
-    },
-    {
-      "conference": "icml",
-      "conferenceName": "ICML",
-      "year": 2023,
-      "source": "Conference site",
-      "url": "https://icml.cc/virtual/2023/papers.html",
-      "status": "ok",
-      "papers": 1828,
-      "listed": 1865,
-      "excludedTracks": {
-        "other": 37
-      }
-    },
-    {
-      "conference": "icml",
-      "conferenceName": "ICML",
-      "year": 2024,
-      "source": "Conference site",
-      "url": "https://icml.cc/virtual/2024/papers.html",
-      "status": "ok",
-      "papers": 2610,
-      "listed": 2634,
-      "excludedTracks": {
-        "other": 24
-      }
-    },
-    {
-      "conference": "icml",
-      "conferenceName": "ICML",
-      "year": 2025,
-      "source": "Conference site",
-      "url": "https://icml.cc/virtual/2025/papers.html",
-      "status": "ok",
-      "papers": 3257,
-      "listed": 3339,
-      "excludedTracks": {
-        "other": 82
-      }
-    },
-    {
-      "conference": "icml",
-      "conferenceName": "ICML",
-      "year": 2026,
-      "source": "Conference site",
-      "url": "https://icml.cc/virtual/2026/papers.html",
-      "status": "ok",
-      "papers": 6337,
-      "listed": 6628,
-      "excludedTracks": {
-        "position": 214,
-        "journal": 74,
-        "other": 3
-      }
-    },
-    {
-      "conference": "neurips",
-      "conferenceName": "NeurIPS",
-      "year": 2023,
-      "source": "Conference site",
-      "url": "https://neurips.cc/virtual/2023/papers.html",
-      "status": "ok",
-      "papers": 3217,
-      "listed": 3585,
-      "excludedTracks": {
-        "datasets": 323,
-        "journal": 45
-      }
-    },
-    {
-      "conference": "neurips",
-      "conferenceName": "NeurIPS",
-      "year": 2024,
-      "source": "Conference site",
-      "url": "https://neurips.cc/virtual/2024/papers.html",
-      "status": "ok",
-      "papers": 4033,
-      "listed": 4538,
-      "excludedTracks": {
-        "journal": 44,
-        "datasets": 460,
-        "other": 1
-      }
-    },
-    {
-      "conference": "neurips",
-      "conferenceName": "NeurIPS",
-      "year": 2025,
-      "source": "Conference site",
-      "url": "https://neurips.cc/virtual/2025/papers.html",
-      "status": "ok",
-      "papers": 5286,
-      "listed": 5858,
-      "excludedTracks": {
-        "datasets": 497,
-        "journal": 34,
-        "other": 41
-      }
-    },
-    {
-      "conference": "neurips",
-      "conferenceName": "NeurIPS",
-      "year": 2026,
-      "source": "Conference site",
-      "url": "https://neurips.cc/virtual/2026/papers.html",
-      "status": "ok",
-      "papers": 7910,
-      "listed": 9140,
-      "excludedTracks": {
-        "datasets": 970,
-        "position": 137,
-        "journal": 87,
-        "special": 36
-      }
-    },
     {
       "conference": "acl",
       "conferenceName": "ACL",
@@ -348,6 +167,205 @@
         "2025.naacl-short",
         "2025.findings-naacl"
       ]
+    },
+    {
+      "conference": "colm",
+      "conferenceName": "COLM",
+      "year": 2024,
+      "source": "Conference site",
+      "url": "https://colm.cc/virtual/2024/papers.html",
+      "status": "ok",
+      "papers": 299,
+      "listed": 299
+    },
+    {
+      "conference": "colm",
+      "conferenceName": "COLM",
+      "year": 2025,
+      "source": "Conference site",
+      "url": "https://colm.cc/virtual/2025/papers.html",
+      "status": "ok",
+      "papers": 418,
+      "listed": 418
+    },
+    {
+      "conference": "colm",
+      "conferenceName": "COLM",
+      "year": 2026,
+      "source": "Conference site",
+      "url": "https://colm.cc/virtual/2026/papers.html",
+      "status": "ok",
+      "papers": 856,
+      "listed": 856
+    },
+    {
+      "conference": "neurips",
+      "conferenceName": "NeurIPS",
+      "year": 2023,
+      "source": "Conference site",
+      "url": "https://neurips.cc/virtual/2023/papers.html",
+      "status": "ok",
+      "papers": 3217,
+      "listed": 3585,
+      "excludedTracks": {
+        "datasets": 323,
+        "journal": 45
+      }
+    },
+    {
+      "conference": "neurips",
+      "conferenceName": "NeurIPS",
+      "year": 2024,
+      "source": "Conference site",
+      "url": "https://neurips.cc/virtual/2024/papers.html",
+      "status": "ok",
+      "papers": 4033,
+      "listed": 4538,
+      "excludedTracks": {
+        "journal": 44,
+        "datasets": 460,
+        "other": 1
+      }
+    },
+    {
+      "conference": "neurips",
+      "conferenceName": "NeurIPS",
+      "year": 2025,
+      "source": "Conference site",
+      "url": "https://neurips.cc/virtual/2025/papers.html",
+      "status": "ok",
+      "papers": 5286,
+      "listed": 5858,
+      "excludedTracks": {
+        "datasets": 497,
+        "journal": 34,
+        "other": 41
+      }
+    },
+    {
+      "conference": "neurips",
+      "conferenceName": "NeurIPS",
+      "year": 2026,
+      "source": "Conference site",
+      "url": "https://neurips.cc/virtual/2026/papers.html",
+      "status": "ok",
+      "papers": 7910,
+      "listed": 9140,
+      "excludedTracks": {
+        "datasets": 970,
+        "position": 137,
+        "journal": 87,
+        "special": 36
+      }
+    },
+    {
+      "conference": "iclr",
+      "conferenceName": "ICLR",
+      "year": 2023,
+      "source": "Conference site",
+      "url": "https://iclr.cc/virtual/2023/papers.html",
+      "status": "ok",
+      "papers": 1573,
+      "listed": 1584,
+      "excludedTracks": {
+        "other": 11
+      }
+    },
+    {
+      "conference": "iclr",
+      "conferenceName": "ICLR",
+      "year": 2024,
+      "source": "Conference site",
+      "url": "https://iclr.cc/virtual/2024/papers.html",
+      "status": "ok",
+      "papers": 2260,
+      "listed": 2296,
+      "excludedTracks": {
+        "other": 36
+      }
+    },
+    {
+      "conference": "iclr",
+      "conferenceName": "ICLR",
+      "year": 2025,
+      "source": "Conference site",
+      "url": "https://iclr.cc/virtual/2025/papers.html",
+      "status": "ok",
+      "papers": 3701,
+      "listed": 3827,
+      "excludedTracks": {
+        "blog": 50,
+        "other": 76
+      }
+    },
+    {
+      "conference": "iclr",
+      "conferenceName": "ICLR",
+      "year": 2026,
+      "source": "Conference site",
+      "url": "https://iclr.cc/virtual/2026/papers.html",
+      "status": "ok",
+      "papers": 5344,
+      "listed": 5468,
+      "excludedTracks": {
+        "blog": 58,
+        "journal": 57,
+        "other": 9
+      }
+    },
+    {
+      "conference": "icml",
+      "conferenceName": "ICML",
+      "year": 2023,
+      "source": "Conference site",
+      "url": "https://icml.cc/virtual/2023/papers.html",
+      "status": "ok",
+      "papers": 1828,
+      "listed": 1865,
+      "excludedTracks": {
+        "other": 37
+      }
+    },
+    {
+      "conference": "icml",
+      "conferenceName": "ICML",
+      "year": 2024,
+      "source": "Conference site",
+      "url": "https://icml.cc/virtual/2024/papers.html",
+      "status": "ok",
+      "papers": 2610,
+      "listed": 2634,
+      "excludedTracks": {
+        "other": 24
+      }
+    },
+    {
+      "conference": "icml",
+      "conferenceName": "ICML",
+      "year": 2025,
+      "source": "Conference site",
+      "url": "https://icml.cc/virtual/2025/papers.html",
+      "status": "ok",
+      "papers": 3257,
+      "listed": 3339,
+      "excludedTracks": {
+        "other": 82
+      }
+    },
+    {
+      "conference": "icml",
+      "conferenceName": "ICML",
+      "year": 2026,
+      "source": "Conference site",
+      "url": "https://icml.cc/virtual/2026/papers.html",
+      "status": "ok",
+      "papers": 6336,
+      "listed": 6628,
+      "excludedTracks": {
+        "position": 214,
+        "journal": 74,
+        "other": 4
+      }
     }
   ],
   "needsAttention": [],
@@ -369,58 +387,6 @@
       "url": "https://aclanthology.org/events/naacl-2026/",
       "status": "not_published",
       "papers": 0
-    }
-  ],
-  "topCategories": [
-    {
-      "topic": "Optimization & Theory",
-      "count": 7800,
-      "share": 0.10595522712453814
-    },
-    {
-      "topic": "Evaluation & Benchmarks",
-      "count": 7446,
-      "share": 0.10114648989350142
-    },
-    {
-      "topic": "LLMs & Foundation Models",
-      "count": 7134,
-      "share": 0.09690828080851989
-    },
-    {
-      "topic": "Efficient AI & Systems",
-      "count": 7107,
-      "share": 0.09654151271462726
-    },
-    {
-      "topic": "Alignment, Safety & Trust",
-      "count": 5821,
-      "share": 0.07907248424255596
-    },
-    {
-      "topic": "Generative Models",
-      "count": 5575,
-      "share": 0.07573081938708977
-    },
-    {
-      "topic": "Reasoning & Planning",
-      "count": 5150,
-      "share": 0.06995761790915019
-    },
-    {
-      "topic": "RL, Robotics & Control",
-      "count": 4406,
-      "share": 0.059851119321886546
-    },
-    {
-      "topic": "Interpretability & Analysis",
-      "count": 4028,
-      "share": 0.054716366007389695
-    },
-    {
-      "topic": "Retrieval & Knowledge",
-      "count": 3824,
-      "share": 0.0519452292979787
     }
   ]
 }

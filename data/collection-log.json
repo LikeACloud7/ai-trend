@@ -1,57 +1,57 @@
 {
   "acl-2023": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-12",
+    "lastChangedAt": "2026-12-22",
     "papers": 1976
   },
   "acl-2024": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-21",
+    "lastChangedAt": "2026-12-22",
     "papers": 1915
   },
   "acl-2025": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-21",
+    "lastChangedAt": "2026-12-22",
     "papers": 3086
   },
   "acl-2026": {
     "firstCollectedAt": "2026-06-29",
-    "lastChangedAt": "2026-12-16",
+    "lastChangedAt": "2026-12-22",
     "papers": 4459
   },
   "emnlp-2023": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-12",
+    "lastChangedAt": "2026-12-22",
     "papers": 2106
   },
   "emnlp-2024": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-21",
+    "lastChangedAt": "2026-12-22",
     "papers": 2271
   },
   "emnlp-2025": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-12",
+    "lastChangedAt": "2026-12-22",
     "papers": 3214
   },
   "emnlp-2026": {
     "firstCollectedAt": "2026-10-26",
-    "lastChangedAt": "2026-12-16",
+    "lastChangedAt": "2026-12-22",
     "papers": 5182
   },
   "iclr-2023": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-12",
+    "lastChangedAt": "2026-12-22",
     "papers": 1573
   },
   "iclr-2024": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-12",
+    "lastChangedAt": "2026-12-22",
     "papers": 2260
   },
   "iclr-2025": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-21",
+    "lastChangedAt": "2026-12-22",
     "papers": 3701
   },
   "iclr-2026": {
@@ -61,52 +61,67 @@
   },
   "icml-2023": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-12",
+    "lastChangedAt": "2026-12-22",
     "papers": 1828
   },
   "icml-2024": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-12",
+    "lastChangedAt": "2026-12-22",
     "papers": 2610
   },
   "icml-2025": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-12",
+    "lastChangedAt": "2026-12-22",
     "papers": 3257
   },
   "icml-2026": {
     "firstCollectedAt": "2026-06-29",
     "lastChangedAt": "2026-12-22",
-    "papers": 6337
+    "papers": 6336
   },
   "naacl-2024": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-12",
+    "lastChangedAt": "2026-12-22",
     "papers": 858
   },
   "naacl-2025": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-12",
+    "lastChangedAt": "2026-12-22",
     "papers": 1193
   },
   "neurips-2023": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-21",
+    "lastChangedAt": "2026-12-22",
     "papers": 3217
   },
   "neurips-2024": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-21",
+    "lastChangedAt": "2026-12-22",
     "papers": 4033
   },
   "neurips-2025": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-12",
+    "lastChangedAt": "2026-12-22",
     "papers": 5286
   },
   "neurips-2026": {
     "firstCollectedAt": "2026-12-12",
-    "lastChangedAt": "2026-12-19",
+    "lastChangedAt": "2026-12-22",
     "papers": 7910
+  },
+  "colm-2024": {
+    "firstCollectedAt": "2026-12-22",
+    "lastChangedAt": "2026-12-22",
+    "papers": 299
+  },
+  "colm-2025": {
+    "firstCollectedAt": "2026-12-22",
+    "lastChangedAt": "2026-12-22",
+    "papers": 418
+  },
+  "colm-2026": {
+    "firstCollectedAt": "2026-12-22",
+    "lastChangedAt": "2026-12-22",
+    "papers": 856
   }
 }
