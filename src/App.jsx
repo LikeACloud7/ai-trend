@@ -1,452 +1,347 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { Github, Moon, Search, Sun, X } from 'lucide-react';
-import {
-  MONTHS,
-  cellsForTopic,
-  cellsFromPapers,
-  filterCells,
-  filterPapers,
-  formatDate,
-  formatNumber,
-  formatPercent,
-  formatPoints,
-  parseQuery,
-  selectionSeries,
-  topicMovers,
-  topicTotals,
-  topicYearSeries,
-  total,
-  totalsByVenue,
-  venueProfiles,
-} from './analytics.js';
-import { defaultFilters, filtersFromUrl, filtersToUrl, isDefaultFilters, usePapers, useSummary } from './data.js';
-import { Ledger } from './components/Ledger.jsx';
-import { EmergingTerms, Movers } from './components/Movers.jsx';
-import { PaperList } from './components/PaperList.jsx';
-import { SelectionPanel } from './components/SelectionPanel.jsx';
-import { TooltipLayer } from './components/Tooltip.jsx';
-import { TopicTrends } from './components/TopicTrends.jsx';
-import { VenueProfiles } from './components/VenueProfiles.jsx';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { Download, Github, ListFilter, Moon, Search, Sun, X } from 'lucide-react';
+import { MARKS, usePapers, useSummary } from './data.js';
+import { emptyFilters, filtersFromUrl, filtersToUrl, isEmpty, search, toggled } from './filters.js';
+import { Reader } from './components/Reader.jsx';
+import { Results } from './components/Results.jsx';
+import { TopicRail } from './components/TopicRail.jsx';
+import { downloadCsv, number, percent } from './format.js';
+import { useLanguage, useText } from './language.jsx';
 
 const REPOSITORY = 'https://github.com/LikeACloud7/ai-trend';
-const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
 function useTheme() {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? 'light');
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+  }, [theme]);
+  const toggle = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
     try {
-      localStorage.setItem('atlas-theme', theme);
+      localStorage.setItem('atlas-theme', next);
     } catch {
       // Storage can be unavailable (private mode); the toggle still works for this visit.
     }
-  }, [theme]);
-  return [theme, () => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))];
+  };
+  return [theme, toggle];
 }
 
-// A query that already carries its own quotes is shown as typed.
-function quoteQuery(query) {
-  const text = query.trim();
-  return text.includes('"') ? text : `“${text}”`;
-}
-
-function joinNames(names) {
-  if (names.length <= 1) return names.join('');
-  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
-}
-
-function Segmented({ label, value, options, onChange }) {
-  return (
-    <div className="segmented" role="group" aria-label={label}>
-      {options.map((option) => (
-        <button type="button" key={option.id} aria-pressed={value === option.id} onClick={() => onChange(option.id)}>
-          {option.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function Section({ id, title, note, controls, children }) {
-  return (
-    <section className="plate" id={id} aria-labelledby={`${id}-title`}>
-      <header className="plate-margin">
-        <h2 id={`${id}-title`}>{title}</h2>
-        {note && <p>{note}</p>}
-        {controls}
-      </header>
-      <div className="plate-body">{children}</div>
-    </section>
-  );
-}
-
-function TopBar({ query, onQuery, theme, onToggleTheme }) {
-  const input = useRef(null);
-
+function useMedia(query) {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {
-    const onKey = (event) => {
-      const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
-      if (event.key === '/' && !typing) {
-        event.preventDefault();
-        input.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+    const media = window.matchMedia(query);
+    const update = () => setMatches(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, [query]);
+  return matches;
+}
 
+function TopBar({ query, onQuery, theme, onToggleTheme, inputRef }) {
+  const { t, other, switchLanguage } = useLanguage();
   return (
-    <header className="topbar">
+    <header className="topbar view-papers">
       <a className="wordmark" href={import.meta.env.BASE_URL}>
         AI Research Trend Atlas
       </a>
       <div className="search">
-        <Search size={16} aria-hidden="true" />
+        <Search size={18} aria-hidden="true" />
         <input
-          ref={input}
+          ref={inputRef}
           type="search"
           value={query}
           onChange={(event) => onQuery(event.target.value)}
-          placeholder="Search titles, authors and keywords"
-          aria-label="Search titles, authors and keywords"
+          placeholder={t.searchHint}
+          aria-label={t.searchHint}
         />
         {query ? (
-          <button type="button" className="icon-button" onClick={() => onQuery('')} aria-label="Clear search">
-            <X size={15} />
+          <button type="button" className="icon-button" onClick={() => onQuery('')} aria-label={t.clearSearch}>
+            <X size={16} />
           </button>
         ) : (
           <kbd aria-hidden="true">/</kbd>
         )}
       </div>
-      <button
-        type="button"
-        className="icon-button"
-        onClick={onToggleTheme}
-        aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-      >
-        {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
-      </button>
-      <a className="icon-button" href={REPOSITORY} target="_blank" rel="noreferrer" aria-label="Source code and data on GitHub">
-        <Github size={17} />
-      </a>
+      <div className="topbar-actions">
+        <button type="button" className="language" lang={other.code} onClick={switchLanguage}>
+          {other.name}
+        </button>
+        <button type="button" className="icon-button" onClick={onToggleTheme} aria-label={theme === 'dark' ? t.toLight : t.toDark}>
+          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
+        <a className="icon-button" href={REPOSITORY} target="_blank" rel="noreferrer" aria-label={t.repository}>
+          <Github size={18} />
+        </a>
+      </div>
     </header>
   );
 }
 
-// What changed most recently, and which list the collector is waiting for next.
-function freshness(summary) {
-  const collected = summary.venues.filter((venue) => venue.papers && venue.firstCollectedAt);
-  const newest = [...collected].sort((a, b) => b.firstCollectedAt.localeCompare(a.firstCollectedAt) || b.year - a.year)[0];
-
-  const today = new Date();
-  const upcoming = summary.conferences
-    .filter((conference) => !conference.irregular)
-    .map((conference) => {
-      const latest = Math.max(...collected.filter((venue) => venue.conference === conference.id).map((venue) => venue.year));
-      return { conference, year: latest + 1, due: new Date(Date.UTC(latest + 1, conference.expectedMonth - 1, 28)) };
-    })
-    .filter((item) => Number.isFinite(item.year) && item.due > today)
-    .sort((a, b) => a.due - b.due)[0];
-
-  return { newest, upcoming };
-}
-
-function Intro({ summary }) {
-  const { newest, upcoming } = freshness(summary);
-  const venueCount = summary.conferences.length;
+function VenueStrip({ conferences, counts, active, onToggle }) {
+  const t = useText();
   return (
-    <div className="intro">
-      <h1>
-        {formatNumber(summary.totalPapers)} accepted papers from {NUMBER_WORDS[venueCount] ?? venueCount} AI venues, {summary.years[0]} to{' '}
-        {summary.years.at(-1)}, sorted into {summary.categories.length - 1} research topics.
-      </h1>
-      <p>
-        New lists are picked up automatically every day.
-        {newest && ` Latest addition: ${newest.conferenceName} ${newest.year} with ${formatNumber(newest.papers)} papers, collected ${formatDate(newest.firstCollectedAt)}.`}
-        {upcoming && ` Next expected: ${upcoming.conference.name} ${upcoming.year}, around ${MONTHS[upcoming.conference.expectedMonth - 1]}.`}
-      </p>
-    </div>
-  );
-}
-
-function SelectionBar({ summary, filters, setFilters, topicLabel }) {
-  if (isDefaultFilters(filters, summary)) return null;
-  const chips = [];
-  if (filters.conferences.size !== summary.conferences.length) {
-    chips.push({
-      label: summary.conferences.filter((item) => filters.conferences.has(item.id)).map((item) => item.name).join(', '),
-      clear: (current) => ({ ...current, conferences: defaultFilters(summary).conferences }),
-    });
-  }
-  if (filters.years.size !== summary.years.length) {
-    chips.push({
-      label: summary.years.filter((year) => filters.years.has(year)).join(', '),
-      clear: (current) => ({ ...current, years: defaultFilters(summary).years }),
-    });
-  }
-  if (filters.track !== 'all') {
-    chips.push({
-      label: `${summary.tracks.find((track) => track.id === filters.track).label} track`,
-      clear: (current) => ({ ...current, track: 'all' }),
-    });
-  }
-  if (filters.topic) chips.push({ label: topicLabel(filters.topic), clear: (current) => ({ ...current, topic: null }) });
-  if (filters.query.trim()) chips.push({ label: quoteQuery(filters.query), clear: (current) => ({ ...current, query: '' }) });
-
-  return (
-    <div className="selection-bar" aria-label="Active filters">
-      <span>Showing</span>
-      {chips.map((chip) => (
-        <button type="button" className="chip is-on" key={chip.label} onClick={() => setFilters(chip.clear)} title="Remove this filter">
-          {chip.label}
-          <X size={13} aria-hidden="true" />
-        </button>
-      ))}
-      <button type="button" className="link-button" onClick={() => setFilters(defaultFilters(summary))}>
-        Clear all
-      </button>
-    </div>
-  );
-}
-
-function Atlas({ summary }) {
-  const [theme, toggleTheme] = useTheme();
-  const [filters, setFilters] = useState(() => filtersFromUrl(summary));
-  const [trendView, setTrendView] = useState('chart');
-  const [trendScale, setTrendScale] = useState('shared');
-  const [selectionView, setSelectionView] = useState('chart');
-  const paperState = usePapers(summary);
-
-  useEffect(() => filtersToUrl(filters, summary), [filters, summary]);
-
-  const deferredQuery = useDeferredValue(filters.query);
-  const hasQuery = parseQuery(deferredQuery).length > 0;
-  const topics = summary.categories;
-  const topicLabel = (id) => topics.find((topic) => topic.id === id)?.label ?? id;
-  const setFocus = (id) => setFilters((current) => ({ ...current, topic: current.topic === id ? null : id }));
-  const colorOf = (conferenceId) => `var(--series-${summary.conferences.findIndex((item) => item.id === conferenceId) + 1})`;
-
-  const activeConferences = useMemo(
-    () => summary.conferences.filter((conference) => filters.conferences.has(conference.id)),
-    [summary, filters.conferences],
-  );
-  const activeYears = useMemo(() => summary.years.filter((year) => filters.years.has(year)), [summary, filters.years]);
-
-  // The ledger counts respond to the track only, so every venue and year stays readable while filtering.
-  const venueCounts = useMemo(
-    () => totalsByVenue(summary.cube.filter((cell) => filters.track === 'all' || cell.t === filters.track)),
-    [summary, filters.track],
-  );
-  const corpusCells = useMemo(() => filterCells(summary.cube, filters), [summary, filters.conferences, filters.years, filters.track]);
-  const corpusTotal = total(corpusCells);
-
-  const selectionPapers = useMemo(
-    () => filterPapers(paperState.papers, { ...filters, query: deferredQuery }),
-    [paperState.papers, filters.conferences, filters.years, filters.track, filters.topic, deferredQuery],
-  );
-  const selectionCells = useMemo(() => {
-    if (hasQuery) return cellsFromPapers(selectionPapers);
-    if (filters.topic) return cellsForTopic(corpusCells, filters.topic);
-    return null;
-  }, [hasQuery, selectionPapers, filters.topic, corpusCells]);
-
-  const movers = useMemo(() => topicMovers(corpusCells, topics), [corpusCells, topics]);
-  const trendSeries = useMemo(() => topicYearSeries(corpusCells, topics, activeYears), [corpusCells, topics, activeYears]);
-  const profiles = useMemo(() => venueProfiles(corpusCells, activeConferences, topics), [corpusCells, activeConferences, topics]);
-  const series = useMemo(
-    () => (selectionCells ? selectionSeries(selectionCells, corpusCells, activeConferences, activeYears) : null),
-    [selectionCells, corpusCells, activeConferences, activeYears],
-  );
-  const selectionMix = useMemo(() => (hasQuery && selectionCells ? topicTotals(selectionCells, topics) : null), [hasQuery, selectionCells, topics]);
-
-  const termScope = summary.emergingTerms[activeConferences.length === 1 ? activeConferences[0].id : 'all'];
-  const selectionTotal = selectionCells ? total(selectionCells) : corpusTotal;
-  const selectionLabel = [filters.topic ? topicLabel(filters.topic) : null, hasQuery ? quoteQuery(deferredQuery) : null].filter(Boolean).join(' matching ');
-  const lastPoint = series?.overall.at(-1);
-  const previousPoint = series?.overall.at(-2);
-  const moversNote = movers
-    ? `Change in each topic's share of papers from ${movers.baseYear} to ${movers.recentYear}, counting ${joinNames(
-        movers.conferences.map((id) => summary.conferences.find((item) => item.id === id).name),
-      )}, which have lists for both years.`
-    : 'Change in each topic’s share of papers between the two latest years.';
-
-  return (
-    <>
-      <TopBar query={filters.query} onQuery={(query) => setFilters((current) => ({ ...current, query }))} theme={theme} onToggleTheme={toggleTheme} />
-      <main className="sheet">
-        <Intro summary={summary} />
-
-        <Section
-          id="corpus"
-          title="Corpus"
-          note="Papers per venue and year. Select a venue, a year or a single cell to narrow everything below."
-          controls={
-            <>
-              <Segmented
-                label="Track"
-                value={filters.track}
-                onChange={(track) => setFilters((current) => ({ ...current, track }))}
-                options={[{ id: 'all', label: 'All tracks' }, ...summary.tracks.map((track) => ({ id: track.id, label: track.label }))]}
-              />
-              <label className="field field-stacked">
-                <span>Topic</span>
-                <select value={filters.topic ?? ''} onChange={(event) => setFilters((current) => ({ ...current, topic: event.target.value || null }))}>
-                  <option value="">All topics</option>
-                  {topics.map((topic) => (
-                    <option key={topic.id} value={topic.id}>
-                      {topic.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </>
-          }
-        >
-          <Ledger summary={summary} filters={filters} setFilters={setFilters} venueCounts={venueCounts} />
-          <SelectionBar summary={summary} filters={filters} setFilters={setFilters} topicLabel={topicLabel} />
-        </Section>
-
-        {series && (
-          <Section
-            id="selection"
-            title={selectionLabel}
-            note={
-              hasQuery && !paperState.done
-                ? 'Search results fill in while the paper lists load.'
-                : `${formatNumber(selectionTotal)} papers, ${formatPercent(corpusTotal ? selectionTotal / corpusTotal : 0, corpusTotal && selectionTotal / corpusTotal < 0.01 ? 2 : 1)} of the selected corpus.${
-                    lastPoint && previousPoint ? ` ${formatPoints(lastPoint.share - previousPoint.share)} from ${previousPoint.year} to ${lastPoint.year}.` : ''
-                  }`
-            }
-            controls={
-              <>
-                <Segmented
-                  label="View"
-                  value={selectionView}
-                  onChange={setSelectionView}
-                  options={[
-                    { id: 'chart', label: 'Chart' },
-                    { id: 'table', label: 'Table' },
-                  ]}
-                />
-                <a className="link-button" href="#papers">
-                  Go to the papers
-                </a>
-              </>
-            }
+    <div className="venues" role="group" aria-label={t.conferences}>
+      {conferences.map((conference) => {
+        const on = !active.size || active.has(conference.id);
+        return (
+          <button
+            type="button"
+            key={conference.id}
+            className={`venue venue-${conference.id} ${on ? 'is-on' : ''}`}
+            aria-pressed={active.has(conference.id)}
+            onClick={() => onToggle(conference.id)}
           >
-            <h3 className="plot-title">Share of each year's papers</h3>
-            <SelectionPanel label={selectionLabel} series={series} view={selectionView} colorOf={colorOf} mix={selectionMix} onFocus={setFocus} />
-          </Section>
-        )}
+            <strong>{conference.name}</strong>
+            <span>{number(counts.get(conference.id) ?? 0)}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
-        <Section id="movers" title="What moved" note={moversNote}>
-          <div className="split">
-            <div>
-              <h3 className="plot-title">Topics gaining and losing share</h3>
-              <Movers movers={movers} focus={filters.topic} onFocus={setFocus} />
+function Toggle({ on, onClick, label, count, className = '' }) {
+  return (
+    <button type="button" className={`toggle ${className} ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={onClick}>
+      {label}
+      <span>{number(count)}</span>
+    </button>
+  );
+}
+
+// Venue-years whose conference has not published a machine-readable oral list.
+function missingMarks(summary, filters) {
+  const gaps = new Map();
+  for (const venue of summary.venues) {
+    if (!venue.papers || venue.oral + venue.spotlight > 0) continue;
+    if (filters.venues.size && !filters.venues.has(venue.conference)) continue;
+    if (filters.years.size && !filters.years.has(venue.year)) continue;
+    gaps.set(venue.conferenceName, [...(gaps.get(venue.conferenceName) ?? []), venue.year]);
+  }
+  return [...gaps].map(([name, years]) => `${name} ${years.sort().join(' ')}`);
+}
+
+// How the current topic or search grew, as a share of each year's papers. Oral lists are missing for some
+// venue-years, so a share of orals would compare different sets of venues and is not shown.
+function shareText(t, filters, counts, yearTotals) {
+  if ((!filters.topic && !filters.query.trim()) || filters.marks.size) return null;
+  const years = [...yearTotals.keys()].sort();
+  const from = years[0];
+  const to = years.at(-1);
+  if (from === to) return null;
+  const share = (year) => percent((counts.years.get(year) ?? 0) / yearTotals.get(year));
+  return t.shareNote(filters.venues.size > 0, from, share(from), to, share(to));
+}
+
+function Explorer({ summary }) {
+  const t = useText();
+  const [theme, toggleTheme] = useTheme();
+  const [initial] = useState(() => filtersFromUrl(summary));
+  const [filters, setFilters] = useState(initial.filters);
+  const [paperKey, setPaperKey] = useState(initial.paperKey);
+  const [railOpen, setRailOpen] = useState(false);
+  const searchInput = useRef(null);
+  const wide = useMedia('(min-width: 1160px)');
+  const state = usePapers(summary);
+
+  const deferred = useDeferredValue(filters);
+  const { matches, counts, yearTotals, tokens } = useMemo(() => search(state.papers, deferred), [state.papers, deferred]);
+
+  useEffect(() => {
+    filtersToUrl(filters, paperKey);
+  }, [filters, paperKey]);
+  useEffect(() => {
+    const restore = () => {
+      const next = filtersFromUrl(summary);
+      setFilters(next.filters);
+      setPaperKey(next.paperKey);
+    };
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, [summary]);
+
+  const chosen = useMemo(() => state.papers.find((paper) => paper.key === paperKey) ?? null, [state.papers, paperKey]);
+  // With room for it, the reader always shows something: the chosen paper while it matches, else the first result.
+  const inResults = chosen && matches.includes(chosen);
+  const shown = wide ? (inResults || (chosen && !state.done) ? chosen : (matches[0] ?? null)) : chosen;
+
+  const update = useCallback((change, keepPaper = false) => {
+    setFilters((current) => ({ ...current, ...change(current) }));
+    if (!keepPaper) setPaperKey(null);
+  }, []);
+  const setTopic = (topic, keepPaper) => update((current) => ({ topic: current.topic === topic ? null : topic }), keepPaper);
+  const reset = () => update(emptyFilters);
+
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+      if (event.key === 'Escape') {
+        if (railOpen) setRailOpen(false);
+        else if (!wide) setPaperKey(null);
+        return;
+      }
+      if (typing) return;
+      if (event.key === '/') {
+        event.preventDefault();
+        searchInput.current?.focus();
+      } else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && wide && matches.length) {
+        event.preventDefault();
+        const index = matches.indexOf(shown);
+        const next = matches[Math.min(matches.length - 1, Math.max(0, index + (event.key === 'ArrowDown' ? 1 : -1)))];
+        setPaperKey(next.key);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [matches, shown, wide, railOpen]);
+
+  const railCount = (id) => number(!id ? counts.allTopics : ((id.startsWith('field:') ? counts.fields.get(id.slice(6)) : counts.topics.get(id)) ?? 0));
+
+  const topicLabel = !filters.topic
+    ? t.allTopics
+    : filters.topic.startsWith('field:')
+      ? summary.fields.find((field) => `field:${field.id}` === filters.topic).label
+      : summary.topics.find((topic) => topic.id === filters.topic).label;
+  const gaps = filters.marks.size ? missingMarks(summary, filters) : [];
+  const share = state.done ? shareText(t, deferred, counts, yearTotals) : null;
+  const covering = railOpen || (!wide && Boolean(shown));
+
+  useEffect(() => {
+    document.body.classList.toggle('is-covered', covering);
+  }, [covering]);
+
+  return (
+    <div className="app is-papers">
+      <TopBar
+        query={filters.query}
+        onQuery={(query) => update(() => ({ query }))}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        inputRef={searchInput}
+      />
+      <VenueStrip
+        conferences={summary.conferences}
+        counts={counts.venues}
+        active={filters.venues}
+        onToggle={(id) => update((current) => ({ venues: toggled(current.venues, id) }))}
+      />
+
+      <div className="columns">
+        <TopicRail
+          summary={summary}
+          figure={railCount}
+          active={filters.topic}
+          open={railOpen}
+          onClose={() => setRailOpen(false)}
+          onPick={(topic) => {
+            setTopic(topic);
+            // A field opens its topics; anything more specific is a final choice on a small screen.
+            if (!topic?.startsWith('field:')) setRailOpen(false);
+          }}
+        />
+
+        <main className="list">
+          <div className="list-head">
+            <div className="list-filters">
+              <div className="toggles" role="group" aria-label={t.presentation}>
+                {MARKS.map((mark) => (
+                  <Toggle
+                    key={mark.id}
+                    className={`mark-${mark.id}`}
+                    label={mark.label}
+                    count={counts.marks.get(mark.id) ?? 0}
+                    on={filters.marks.has(mark.id)}
+                    onClick={() => update((current) => ({ marks: toggled(current.marks, mark.id) }))}
+                  />
+                ))}
+              </div>
+              <div className="toggles toggles-years" role="group" aria-label={t.years}>
+                {[...summary.years].reverse().map((year) => (
+                  <Toggle
+                    key={year}
+                    label={year}
+                    count={counts.years.get(year) ?? 0}
+                    on={filters.years.has(year)}
+                    onClick={() => update((current) => ({ years: toggled(current.years, year) }))}
+                  />
+                ))}
+              </div>
             </div>
-            <div>
-              <h3 className="plot-title">
-                Wording in titles{termScope ? `, ${termScope.baseYear} to ${termScope.recentYear}` : ''}
-                {termScope && activeConferences.length === 1 ? ` at ${activeConferences[0].name}` : ''}
-              </h3>
-              <EmergingTerms
-                scope={termScope}
-                onPick={(term) => setFilters((current) => ({ ...current, query: term.includes(' ') ? `"${term}"` : term }))}
-              />
+
+            <div className="list-title">
+              <button type="button" className="rail-button" onClick={() => setRailOpen(true)}>
+                <ListFilter size={16} aria-hidden="true" />
+                {t.chooseTopic}
+              </button>
+              <h1>
+                {topicLabel} <span aria-live="polite">{t.papers(matches.length)}</span>
+              </h1>
+              <div className="list-actions">
+                {!isEmpty(filters) && (
+                  <button type="button" className="text-button" onClick={reset}>
+                    {t.clearAll}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="icon-button"
+                  onClick={() => downloadCsv(matches)}
+                  disabled={!matches.length || !state.done}
+                  aria-label={t.saveCsv}
+                  title={t.saveCsv}
+                >
+                  <Download size={17} />
+                </button>
+              </div>
             </div>
+
+            {share && <p className="list-note">{share}</p>}
+            {gaps.length > 0 && <p className="list-note">{t.marksMissing(gaps.join(', '))}</p>}
+            {!state.done && (
+              <p className="list-note" role="status">
+                {t.loadingPapers(state.loaded, state.total || '…')}
+              </p>
+            )}
+            {state.failed > 0 && <p className="list-note">{t.listsFailed(state.failed)}</p>}
           </div>
-        </Section>
 
-        <Section
-          id="topics"
-          title="Topic trends"
-          note="Each topic's share of the selected papers per year. Select a topic to follow it across venues."
-          controls={
-            <>
-              <Segmented
-                label="View"
-                value={trendView}
-                onChange={setTrendView}
-                options={[
-                  { id: 'chart', label: 'Charts' },
-                  { id: 'table', label: 'Table' },
-                ]}
-              />
-              {trendView === 'chart' && (
-                <Segmented
-                  label="Vertical scale"
-                  value={trendScale}
-                  onChange={setTrendScale}
-                  options={[
-                    { id: 'shared', label: 'Same scale' },
-                    { id: 'own', label: 'Fit each' },
-                  ]}
-                />
-              )}
-            </>
-          }
-        >
-          <TopicTrends series={trendSeries} view={trendView} scale={trendScale} focus={filters.topic} onFocus={setFocus} />
-        </Section>
-
-        <Section
-          id="venues"
-          title="Venue profiles"
-          note="Percent of each venue's papers per topic. Darker cells are larger shares. Select a column heading to focus on that topic."
-        >
-          <VenueProfiles profiles={profiles} focus={filters.topic} onFocus={setFocus} />
-        </Section>
-
-        <Section
-          id="papers"
-          title="Papers"
-          note="Every title links to its page at the source. Search accepts several words, and phrases in quotes."
-        >
-          <PaperList
-            papers={selectionPapers}
-            progress={paperState}
-            topics={topics}
-            query={deferredQuery}
-            focus={filters.topic}
-            onFocus={setFocus}
+          <Results
+            papers={matches}
+            tokens={tokens}
+            selected={shown}
+            done={state.done}
+            filters={filters}
+            summary={summary}
+            onSelect={(paper) => setPaperKey(paper.key)}
+            onShowOtherYears={() => update(() => ({ years: new Set() }))}
+            onReset={reset}
           />
-        </Section>
+        </main>
 
-        <footer className="colophon">
-          <p>
-            Lists come from the ACL Anthology and from the official ICLR, ICML and NeurIPS conference sites, main tracks and Findings only. Topics are
-            assigned by keyword rules over titles, abstracts and keywords, so shares are estimates and a paper can sit near a boundary.
-          </p>
-          <p>
-            Data last changed {formatDate(summary.generatedAt)}. Code, method and the full dataset are on <a href={REPOSITORY}>GitHub</a>.
-          </p>
-        </footer>
-      </main>
-      <TooltipLayer />
-    </>
+        <Reader paper={shown} wide={wide} activeTopic={filters.topic} onTopic={(topic) => setTopic(topic, wide)} onClose={() => setPaperKey(null)} />
+      </div>
+    </div>
   );
 }
 
 export default function App() {
+  const t = useText();
   const { summary, error } = useSummary();
-
   if (error) {
     return (
-      <main className="sheet sheet-message">
-        <h1>The dataset could not be loaded</h1>
+      <main className="message">
+        <h1>{t.loadFailed}</h1>
         <p>
-          {error.message}. If you are running the atlas locally, build the data first with <code>npm run data:update</code>, then reload.
+          {t.loadFailedHint[0]}
+          <code>npm run data:update</code>
+          {t.loadFailedHint[1]}
         </p>
       </main>
     );
   }
-  if (!summary) {
-    return (
-      <main className="sheet sheet-message" aria-busy="true">
-        <p>Loading the atlas…</p>
-      </main>
-    );
-  }
-  return <Atlas summary={summary} />;
+  if (!summary) return <main className="message" aria-busy="true" />;
+  return <Explorer summary={summary} />;
 }

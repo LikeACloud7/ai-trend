@@ -1,59 +1,70 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { plainWords } from './words.js';
 
 const DATA_BASE = `${import.meta.env.BASE_URL}data/`;
+// Matches ROWS_PER_ABSTRACT_FILE in scripts/lib/aggregate.mjs.
+const ROWS_PER_ABSTRACT_FILE = 150;
 
-async function fetchJson(path, signal) {
+export const MARKS = [
+  { id: 'oral', label: 'Oral' },
+  { id: 'spotlight', label: 'Spotlight' },
+];
+
+export async function fetchJson(path, signal) {
   const response = await fetch(`${DATA_BASE}${path}`, { cache: 'no-cache', signal });
-  if (!response.ok) throw new Error(`${path} returned ${response.status}`);
+  if (!response.ok) throw new Error(`${path}: ${response.status}`);
   return response.json();
 }
 
-function paperUrl(source, id, conference, year) {
-  if (source === 0) return `https://aclanthology.org/${id}/`;
-  if (source === 1) return `https://openreview.net/forum?id=${id}`;
-  return `https://${conference.host}/virtual/${year}/poster/${id.split('-').at(-1)}`;
+function paperLinks(source, id, conference, year) {
+  if (source === 0) return { url: `https://aclanthology.org/${id}/`, pdf: `https://aclanthology.org/${id}.pdf` };
+  if (source === 1) return { url: `https://openreview.net/forum?id=${id}`, pdf: `https://openreview.net/pdf?id=${id}` };
+  return { url: `https://${conference.host}/virtual/${year}/poster/${id.split('-').at(-1)}`, pdf: null };
 }
+
+// Hyphens read as spaces in a search, so "multi agent" and "multi-agent" find the same papers.
+export const spaced = (text) => text.toLowerCase().replace(/[-\u2010-\u2013]/g, ' ');
 
 // Rows are positional; see compactShard() in scripts/lib/aggregate.mjs.
 function decodeShard(shard, summary) {
-  const conference = summary.conferences.find((item) => item.id === shard.conference);
-  return shard.rows.map(([id, title, authors, track, subtype, topic, topics, keywords, source, pending]) => ({
-    key: `${shard.conference}-${shard.year}-${id}`,
+  const venueOrder = summary.conferences.findIndex((item) => item.id === shard.conference);
+  const conference = summary.conferences[venueOrder];
+  return shard.rows.map(([id, title, authors, mark, topics, keywords, source], index) => ({
+    key: `${shard.conference}-${shard.year}/${id}`,
+    id,
     title,
     authors,
     keywords,
+    mark: mark ? MARKS[mark - 1].id : null,
     conference: shard.conference,
     conferenceName: conference.name,
     year: shard.year,
-    month: conference.expectedMonth ?? 0,
-    track: summary.tracks[track].id,
-    subtype: summary.subtypes[subtype],
-    topic: summary.categories[topic].id,
-    topics: topics.map((index) => summary.categories[index].id),
-    url: paperUrl(source, id, conference, shard.year),
-    pending: Boolean(pending),
-    haystack: `${title}\n${authors.join(' ')}\n${keywords.join(' ')}`.toLowerCase(),
+    // Newest year first, orals then spotlights within it, then the latest venue; rows arrive in title order.
+    group: (3000 - shard.year) * 3 + (mark ? mark - 1 : 2),
+    order: ((12 - (conference.expectedMonth ?? 0)) * 100 + venueOrder) * 100_000 + index,
+    topics: topics.map((topic) => summary.topics[topic]),
+    abstractFile: `abstracts/${shard.conference}-${shard.year}/${Math.floor(index / ROWS_PER_ABSTRACT_FILE)}.json`,
+    ...paperLinks(source, id, conference, shard.year),
+    haystack: spaced(`${title}\n${authors.join(', ')}\n${keywords.join(', ')}`),
+    titleWords: ` ${plainWords(title)}`,
   }));
 }
 
+const byGroupAndOrder = (a, b) => a.group - b.group || a.order - b.order;
+
 export function useSummary() {
   const [state, setState] = useState({ summary: null, error: null });
-
   useEffect(() => {
-    let alive = true;
-    fetchJson('summary.json')
-      .then((summary) => alive && setState({ summary, error: null }))
-      .catch((error) => alive && setState({ summary: null, error }));
-    return () => {
-      alive = false;
-    };
+    const controller = new AbortController();
+    fetchJson('summary.json', controller.signal)
+      .then((summary) => setState({ summary, error: null }))
+      .catch((error) => !controller.signal.aborted && setState({ summary: null, error }));
+    return () => controller.abort();
   }, []);
-
   return state;
 }
 
-// The charts only need summary.json. Paper rows arrive afterwards, newest venues first,
-// so search and the paper list fill in without holding up the first paint.
+// Newest lists first, so the default view is complete after the first few files.
 export function usePapers(summary) {
   const [state, setState] = useState({ papers: [], loaded: 0, total: 0, failed: 0 });
 
@@ -61,10 +72,7 @@ export function usePapers(summary) {
     if (!summary) return undefined;
     const controller = new AbortController();
     const alive = () => !controller.signal.aborted;
-
-    const queue = summary.venues
-      .filter((venue) => venue.file)
-      .sort((a, b) => b.year - a.year || b.papers - a.papers);
+    const queue = summary.venues.filter((venue) => venue.file).sort((a, b) => b.year - a.year || b.papers - a.papers);
     setState({ papers: [], loaded: 0, total: queue.length, failed: 0 });
 
     let cursor = 0;
@@ -74,73 +82,53 @@ export function usePapers(summary) {
         cursor += 1;
         try {
           const rows = decodeShard(await fetchJson(venue.file, controller.signal), summary);
-          if (!alive()) return;
-          setState((current) => ({ ...current, papers: current.papers.concat(rows), loaded: current.loaded + 1 }));
+          if (alive()) setState((current) => ({ ...current, papers: current.papers.concat(rows).sort(byGroupAndOrder), loaded: current.loaded + 1 }));
         } catch {
-          if (!alive()) return;
-          setState((current) => ({ ...current, loaded: current.loaded + 1, failed: current.failed + 1 }));
+          if (alive()) setState((current) => ({ ...current, loaded: current.loaded + 1, failed: current.failed + 1 }));
         }
       }
     };
     Promise.all([worker(), worker(), worker(), worker()]);
-
     return () => controller.abort();
   }, [summary]);
 
   return { ...state, done: state.total > 0 && state.loaded === state.total };
 }
 
-export function defaultFilters(summary) {
-  return {
-    conferences: new Set(summary.conferences.map((conference) => conference.id)),
-    years: new Set(summary.years),
-    track: 'all',
-    topic: null,
-    query: '',
-  };
-}
+const abstractFiles = new Map();
 
-export function isDefaultFilters(filters, summary) {
-  return (
-    filters.conferences.size === summary.conferences.length &&
-    filters.years.size === summary.years.length &&
-    filters.track === 'all' &&
-    !filters.topic &&
-    !filters.query.trim()
-  );
-}
-
-// Filters live in the address bar so a view can be bookmarked or shared.
-export function filtersFromUrl(summary) {
-  const filters = defaultFilters(summary);
-  const params = new URLSearchParams(window.location.search);
-
-  const pick = (name, allowed, parse = (value) => value) => {
-    if (!params.has(name)) return null;
-    const values = params.get(name).split(',').map(parse).filter((value) => allowed.includes(value));
-    return values.length ? new Set(values) : null;
-  };
-
-  filters.conferences = pick('venues', summary.conferences.map((item) => item.id)) ?? filters.conferences;
-  filters.years = pick('years', summary.years, Number) ?? filters.years;
-  if (summary.tracks.some((track) => track.id === params.get('track'))) filters.track = params.get('track');
-  if (summary.categories.some((topic) => topic.id === params.get('topic'))) filters.topic = params.get('topic');
-  filters.query = params.get('q') ?? '';
-  return filters;
-}
-
-export function filtersToUrl(filters, summary) {
-  const params = new URLSearchParams();
-  if (filters.conferences.size !== summary.conferences.length) {
-    params.set('venues', summary.conferences.filter((item) => filters.conferences.has(item.id)).map((item) => item.id).join(','));
+function loadAbstractFile(file) {
+  if (!abstractFiles.has(file)) {
+    abstractFiles.set(
+      file,
+      fetchJson(file).catch((error) => {
+        abstractFiles.delete(file);
+        throw error;
+      }),
+    );
   }
-  if (filters.years.size !== summary.years.length) {
-    params.set('years', summary.years.filter((year) => filters.years.has(year)).join(','));
-  }
-  if (filters.track !== 'all') params.set('track', filters.track);
-  if (filters.topic) params.set('topic', filters.topic);
-  if (filters.query.trim()) params.set('q', filters.query.trim());
-  const search = params.toString();
-  const next = `${window.location.pathname}${search ? `?${search}` : ''}${window.location.hash}`;
-  window.history.replaceState(null, '', next);
+  return abstractFiles.get(file);
+}
+
+// status: loading, ready or failed. `retry` asks for the same file again.
+export function useDetails(paper) {
+  const [state, setState] = useState({ key: null, status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  const latest = useRef(null);
+
+  useEffect(() => {
+    if (!paper) return;
+    latest.current = paper.key;
+    loadAbstractFile(paper.abstractFile).then(
+      (file) => {
+        if (latest.current !== paper.key) return;
+        const [abstract, keywords, openreviewId] = file[paper.id] ?? ['', [], ''];
+        setState({ key: paper.key, status: 'ready', abstract, keywords, openreviewId });
+      },
+      () => latest.current === paper.key && setState({ key: paper.key, status: 'failed' }),
+    );
+  }, [paper, attempt]);
+
+  const current = paper && state.key === paper.key ? state : { status: 'loading' };
+  return { ...current, retry: () => setAttempt((value) => value + 1) };
 }
