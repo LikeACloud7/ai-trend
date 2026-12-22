@@ -1,57 +1,22 @@
 {
-  "generatedAt": "2026-12-21T13:04:22.670Z",
-  "totalPapers": 73618,
+  "generatedAt": "2026-12-22T12:45:58.258Z",
+  "totalPapers": 73616,
   "yearStart": 2023,
   "yearEnd": 2026,
   "changes": [
     {
-      "venue": "iclr-2025",
-      "name": "ICLR 2025",
-      "type": "updated",
-      "before": 3702,
-      "after": 3701
-    },
-    {
       "venue": "iclr-2026",
       "name": "ICLR 2026",
       "type": "updated",
-      "before": 5346,
-      "after": 5345
+      "before": 5345,
+      "after": 5344
     },
     {
-      "venue": "neurips-2023",
-      "name": "NeurIPS 2023",
+      "venue": "icml-2026",
+      "name": "ICML 2026",
       "type": "updated",
-      "before": 3218,
-      "after": 3217
-    },
-    {
-      "venue": "neurips-2024",
-      "name": "NeurIPS 2024",
-      "type": "updated",
-      "before": 4034,
-      "after": 4033
-    },
-    {
-      "venue": "acl-2024",
-      "name": "ACL 2024",
-      "type": "refreshed",
-      "before": 1915,
-      "after": 1915
-    },
-    {
-      "venue": "acl-2025",
-      "name": "ACL 2025",
-      "type": "refreshed",
-      "before": 3086,
-      "after": 3086
-    },
-    {
-      "venue": "emnlp-2024",
-      "name": "EMNLP 2024",
-      "type": "refreshed",
-      "before": 2271,
-      "after": 2271
+      "before": 6338,
+      "after": 6337
     }
   ],
   "fullDataShards": [
@@ -126,12 +91,12 @@
       "source": "Conference site",
       "url": "https://iclr.cc/virtual/2026/papers.html",
       "status": "ok",
-      "papers": 5345,
+      "papers": 5344,
       "listed": 5468,
       "excludedTracks": {
         "blog": 59,
         "journal": 57,
-        "other": 7
+        "other": 8
       }
     },
     {
@@ -180,10 +145,10 @@
       "source": "Conference site",
       "url": "https://icml.cc/virtual/2026/papers.html",
       "status": "ok",
-      "papers": 6338,
+      "papers": 6337,
       "listed": 6628,
       "excludedTracks": {
-        "position": 213,
+        "position": 214,
         "journal": 74,
         "other": 3
       }
@@ -410,52 +375,52 @@
     {
       "topic": "Optimization & Theory",
       "count": 7800,
-      "share": 0.1059523486103942
+      "share": 0.10595522712453814
     },
     {
       "topic": "Evaluation & Benchmarks",
-      "count": 7447,
-      "share": 0.101157325654052
+      "count": 7446,
+      "share": 0.10114648989350142
     },
     {
       "topic": "LLMs & Foundation Models",
       "count": 7134,
-      "share": 0.096905648075199
+      "share": 0.09690828080851989
     },
     {
       "topic": "Efficient AI & Systems",
       "count": 7107,
-      "share": 0.0965388899453938
+      "share": 0.09654151271462726
     },
     {
       "topic": "Alignment, Safety & Trust",
       "count": 5821,
-      "share": 0.07907033605911598
+      "share": 0.07907248424255596
     },
     {
       "topic": "Generative Models",
       "count": 5575,
-      "share": 0.07572876198755739
+      "share": 0.07573081938708977
     },
     {
       "topic": "Reasoning & Planning",
       "count": 5150,
-      "share": 0.06995571735173463
+      "share": 0.06995761790915019
     },
     {
       "topic": "RL, Robotics & Control",
-      "count": 4407,
-      "share": 0.059863076964872725
+      "count": 4406,
+      "share": 0.059851119321886546
     },
     {
       "topic": "Interpretability & Analysis",
       "count": 4028,
-      "share": 0.05471487951316254
+      "share": 0.054716366007389695
     },
     {
       "topic": "Retrieval & Knowledge",
       "count": 3824,
-      "share": 0.051943818087967615
+      "share": 0.0519452292979787
     }
   ]
 }

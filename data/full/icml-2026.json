@@ -332255,53 +332255,6 @@
     ]
   },
   {
-    "id": "7waVdY1WmW",
-    "title": "Towards Trustworthy Video Anomaly Understanding: A Class-Guided Chain-of-Evaluation Metric and An Anomaly-focused Meta-Benchmark",
-    "authors": [
-      "Jiaxu Leng",
-      "Zhoujie Huang",
-      "Mingpi Tan",
-      "Zhanjie Wu",
-      "Xinbo Gao"
-    ],
-    "abstract": "The trustworthiness of evaluation is critical to reliable model comparison and deployment in Video Anomaly Understanding (VAU). However, existing metrics are sensitive to expression styles and normal content, and this field lacks a diagnostic benchmark to validate metric validity and robustness. To bridge this gap, we propose: (1) a Class-Guided Chain-of-Evaluation (CG-CoE) metric, which structures assessment by extracting anomalous events and matching them under a class-specific semantic tolerance boundary, thereby decoupling anomaly semantics from descriptive style; and (2) an anomaly-focused meta-evaluation benchmark with two subsets: Anomalous Event-level Annotations (AEA) for measuring the validity of reflecting VAU models’ anomaly understanding ability and Controlled Variant Pairs (CVP) with fixed anomalies for quantifying robustness to stylistic perturbations. Extensive experiments demonstrate that CG-CoE achieves SOTA validity and robustness.",
-    "year": 2026,
-    "conference": "icml",
-    "conferenceName": "ICML",
-    "track": "main",
-    "subtype": "accepted",
-    "source": "OpenReview",
-    "sourceApi": "OpenReview API2",
-    "sourceVenueId": "ICML.cc/2026/Conference",
-    "url": "https://openreview.net/forum?id=7waVdY1WmW",
-    "keywords": [
-      "Video anomaly understanding",
-      "Meta-evaluation benchmark",
-      "Metric",
-      "Evaluator"
-    ],
-    "ordinal": 5474,
-    "virtualId": 66013,
-    "primaryCategory": "evaluation",
-    "categories": [
-      "evaluation"
-    ],
-    "categoryScores": [
-      {
-        "id": "evaluation",
-        "label": "Evaluation & Benchmarks",
-        "color": "#4f46e5",
-        "score": 38
-      },
-      {
-        "id": "alignment_safety",
-        "label": "Alignment, Safety & Trust",
-        "color": "#dc2626",
-        "score": 5
-      }
-    ]
-  },
-  {
     "id": "v3L3mIvUDc",
     "title": "Towards Trustworthy and Identifiable Virtual Face Generation",
     "authors": [
