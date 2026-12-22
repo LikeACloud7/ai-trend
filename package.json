@@ -10,7 +10,8 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
     "data:update": "node scripts/update-data.mjs && node scripts/build-site-data.mjs",
-    "data:verify": "node scripts/verify-data.mjs"
+    "data:verify": "node scripts/verify-data.mjs",
+    "fonts": "python3 scripts/build-fonts.py"
   },
   "dependencies": {
     "@fontsource-variable/wanted-sans": "^5.2.1",
