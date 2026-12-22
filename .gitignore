@@ -4,3 +4,5 @@ dist/
 .env
 .env.*
 coverage/
+public/data/abstracts/
+public/data/trends.json

@@ -4,10 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node scripts/build-site-data.mjs",
     "dev": "vite --host 127.0.0.1",
+    "prebuild": "node scripts/build-site-data.mjs",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "data:update": "node scripts/update-data.mjs",
+    "data:update": "node scripts/update-data.mjs && node scripts/build-site-data.mjs",
     "data:verify": "node scripts/verify-data.mjs"
   },
   "dependencies": {

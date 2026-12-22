@@ -80,7 +80,7 @@ jobs:
           git push
 
       # After the commit, so a broken build never throws away a day of collected papers.
-      - name: Build the dashboard
+      - name: Build the site
         run: npm run build
 
       - name: Keep the schedule alive
