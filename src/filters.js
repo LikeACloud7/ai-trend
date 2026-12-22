@@ -1,4 +1,4 @@
-import { MARKS, spaced } from './data.js';
+import { MARKS, spaced } from './papers.js';
 
 // Empty sets mean "no restriction", so the first click on a venue narrows to it and the next one adds to it.
 export function emptyFilters() {
@@ -40,18 +40,18 @@ export function search(papers, filters) {
   const matches = [];
   const counts = { venues: new Map(), years: new Map(), marks: new Map(), topics: new Map(), fields: new Map(), allTopics: 0 };
   const yearTotals = new Map();
+  const { venues, years, marks } = filters;
 
   for (const paper of papers) {
-    const venue = !filters.venues.size || filters.venues.has(paper.conference);
-    const year = !filters.years.size || filters.years.has(paper.year);
-    const mark = !filters.marks.size || filters.marks.has(paper.mark);
+    const venue = !venues.size || venues.has(paper.conference);
+    const year = !years.size || years.has(paper.year);
+    const mark = !marks.size || marks.has(paper.mark);
     if (venue && mark) bump(yearTotals, paper.year);
     const misses = !venue + !year + !mark;
     if (misses > 1) continue;
     if (tokens.length && !tokens.every((token) => paper.haystack.includes(token))) continue;
-    const topic = inTopic(paper);
 
-    if (topic) {
+    if (inTopic(paper)) {
       if (year && mark) bump(counts.venues, paper.conference);
       if (venue && mark) bump(counts.years, paper.year);
       if (venue && year && paper.mark) bump(counts.marks, paper.mark);
@@ -59,8 +59,13 @@ export function search(papers, filters) {
     }
     if (!misses) {
       counts.allTopics += 1;
-      for (const item of paper.topics) bump(counts.topics, item.id);
-      for (const field of new Set(paper.topics.map((item) => item.field))) bump(counts.fields, field);
+      // A paper has up to three topics; a field counts once however many of them it holds.
+      const { topics } = paper;
+      for (let index = 0; index < topics.length; index += 1) {
+        const { id, field } = topics[index];
+        bump(counts.topics, id);
+        if (!(index > 0 && topics[0].field === field) && !(index > 1 && topics[1].field === field)) bump(counts.fields, field);
+      }
     }
   }
 
@@ -69,7 +74,7 @@ export function search(papers, filters) {
     const isSecondary = ({ topics: [first] }) => (first.id === filters.topic || `field:${first.field}` === filters.topic ? 0 : 1);
     matches.sort((a, b) => a.group - b.group || isSecondary(a) - isSecondary(b) || a.order - b.order);
   }
-  return { matches, counts, yearTotals, tokens };
+  return { matches, total: matches.length, counts, yearTotals, tokens };
 }
 
 export function filtersFromUrl(summary) {

@@ -1,6 +1,6 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Github, ListFilter, Moon, Search, Sun, X } from 'lucide-react';
-import { MARKS, usePapers, useSummary } from './data.js';
+import { library, loadTrends, start, useLibrary, useTrends } from './data.js';
 import { emptyFilters, filtersFromUrl, filtersToUrl, isEmpty, search, toggled } from './filters.js';
 import { Reader } from './components/Reader.jsx';
 import { Results } from './components/Results.jsx';
@@ -10,7 +10,8 @@ import { TopicPanel } from './components/trends/TopicPanel.jsx';
 import { TrendsView } from './components/trends/TrendsView.jsx';
 import { downloadCsv, number, percent } from './format.js';
 import { useLanguage, useText } from './language.jsx';
-import { scopeTrends, useTrends } from './trends.js';
+import { MARKS } from './papers.js';
+import { scopeTrends } from './trends.js';
 
 const REPOSITORY = 'https://github.com/LikeACloud7/ai-trend';
 
@@ -176,12 +177,34 @@ function Explorer({ summary }) {
   const [railOpen, setRailOpen] = useState(false);
   const searchInput = useRef(null);
   const wide = useMedia('(min-width: 1160px)');
-  const state = usePapers(summary);
+  const state = useLibrary();
 
   const deferred = useDeferredValue(filters);
-  const { matches, counts, yearTotals, tokens } = useMemo(() => search(state.papers, deferred), [state.papers, deferred]);
+  // Without filters the build has already worked out the answer, so the full lists arrive unnoticed.
+  const untouched = isEmpty(deferred) && !state.failed;
+  const searching = Boolean(deferred.query.trim());
+  const { matches, total, counts, yearTotals, tokens } = useMemo(
+    () => (untouched ? { ...start.result, matches: state.listed ? state.papers : start.result.matches } : search(state.papers, deferred)),
+    // Authors and keywords fill in on the same records; only a text search has to look again.
+    [untouched, state.listed, untouched && !state.listed ? null : state.papers, deferred, searching && state.version],
+  );
+  const settled = searching ? state.complete : state.listed || untouched;
 
   const { trends, failed: trendsFailed } = useTrends(view === 'trends');
+  // The trends view draws from its own small file; let that one through before the paper lists.
+  const listsMayLoad = view === 'papers' || Boolean(trends) || trendsFailed;
+  useEffect(() => {
+    if (!listsMayLoad) return;
+    const linked = initial.paperKey?.split('/')[0];
+    const { venues, years } = initial.filters;
+    library
+      .start((venue) => Number(linked === `${venue.conference}-${venue.year}` || (venues.size + years.size > 0 && (!venues.size || venues.has(venue.conference)) && (!years.size || years.has(venue.year)))))
+      .catch(() => {});
+  }, [listsMayLoad, initial]);
+  // Ready before it is asked for, so switching views does not wait.
+  useEffect(() => {
+    if (state.listed) loadTrends().catch(() => {});
+  }, [state.listed]);
   const scope = useMemo(() => trends && scopeTrends(trends, deferred.venues, summary), [trends, deferred.venues, summary]);
 
   const shownView = useRef(view);
@@ -202,17 +225,19 @@ function Explorer({ summary }) {
     return () => window.removeEventListener('popstate', restore);
   }, [summary]);
 
-  const chosen = useMemo(() => state.papers.find((paper) => paper.key === paperKey) ?? null, [state.papers, paperKey]);
+  const chosen = useMemo(() => (paperKey ? ((state.listed || !untouched ? state.papers : start.result.matches).find((paper) => paper.key === paperKey) ?? null) : null), [untouched, state.listed, state.papers, paperKey]);
   // With room for it, the reader always shows something: the chosen paper while it matches, else the first result.
   const inResults = chosen && matches.includes(chosen);
-  const shown = wide ? (inResults || (chosen && !state.done) ? chosen : (matches[0] ?? null)) : chosen;
+  const shown = wide ? (inResults || (chosen && !state.listed) ? chosen : (matches[0] ?? null)) : chosen;
 
   const update = useCallback((change, keepPaper = false) => {
     setFilters((current) => ({ ...current, ...change(current) }));
     if (!keepPaper) setPaperKey(null);
   }, []);
-  const setTopic = (topic, keepPaper) => update((current) => ({ topic: current.topic === topic ? null : topic }), keepPaper);
-  const reset = () => update(emptyFilters);
+  const setTopic = useCallback((topic, keepPaper) => update((current) => ({ topic: current.topic === topic ? null : topic }), keepPaper), [update]);
+  const reset = useCallback(() => update(emptyFilters), [update]);
+  const select = useCallback((paper) => setPaperKey(paper.key), []);
+  const showOtherYears = useCallback(() => update(() => ({ years: new Set() })), [update]);
 
   const openView = (next) => {
     setView(next);
@@ -272,7 +297,7 @@ function Explorer({ summary }) {
       ? summary.fields.find((field) => `field:${field.id}` === filters.topic).label
       : summary.topics.find((topic) => topic.id === filters.topic).label;
   const gaps = filters.marks.size ? missingMarks(summary, filters) : [];
-  const share = state.done ? shareText(t, deferred, counts, yearTotals) : null;
+  const share = settled && state.listed ? shareText(t, deferred, counts, yearTotals) : null;
   // The trends panel always has a topic when there is room for it: the chosen one, else the one that grew most.
   const chosenStat = scope?.byId.get(filters.topic);
   const stat = chosenStat ?? (wide ? scope?.rising[0] ?? scope?.topics[0] : null);
@@ -339,7 +364,7 @@ function Explorer({ summary }) {
                 venues={deferred.venues}
                 topic={chosenStat ? filters.topic : null}
                 papers={state.papers}
-                ready={state.done}
+                ready={state.listed}
                 onTopic={inspect}
                 onOpenPapers={openPapers}
                 onOpenRail={() => setRailOpen(true)}
@@ -398,7 +423,7 @@ function Explorer({ summary }) {
                       {t.chooseTopic}
                     </button>
                     <h1>
-                      {topicLabel} <span aria-live="polite">{t.papers(matches.length)}</span>
+                      {topicLabel} <span aria-live="polite">{t.papers(total)}</span>
                     </h1>
                     <div className="list-actions">
                       {!isEmpty(filters) && (
@@ -410,7 +435,7 @@ function Explorer({ summary }) {
                         type="button"
                         className="icon-button"
                         onClick={() => downloadCsv(matches)}
-                        disabled={!matches.length || !state.done}
+                        disabled={!matches.length || !state.complete}
                         aria-label={t.saveCsv}
                         title={t.saveCsv}
                       >
@@ -421,7 +446,7 @@ function Explorer({ summary }) {
 
                   {share && <p className="list-note">{share}</p>}
                   {gaps.length > 0 && <p className="list-note">{t.marksMissing(gaps.join(', '))}</p>}
-                  {!state.done && (
+                  {!settled && (
                     <p className="list-note" role="status">
                       {t.loadingPapers(state.loaded, state.total || '…')}
                     </p>
@@ -433,11 +458,12 @@ function Explorer({ summary }) {
                   papers={matches}
                   tokens={tokens}
                   selected={shown}
-                  done={state.done}
+                  done={settled}
                   filters={filters}
                   summary={summary}
-                  onSelect={(paper) => setPaperKey(paper.key)}
-                  onShowOtherYears={() => update(() => ({ years: new Set() }))}
+                  version={state.version}
+                  onSelect={select}
+                  onShowOtherYears={showOtherYears}
                   onReset={reset}
                 />
               </main>
@@ -453,8 +479,7 @@ function Explorer({ summary }) {
 
 export default function App() {
   const t = useText();
-  const { summary, error } = useSummary();
-  if (error) {
+  if (!start) {
     return (
       <main className="message">
         <h1>{t.loadFailed}</h1>
@@ -466,6 +491,5 @@ export default function App() {
       </main>
     );
   }
-  if (!summary) return <main className="message" aria-busy="true" />;
-  return <Explorer summary={summary} />;
+  return <Explorer summary={start.summary} />;
 }

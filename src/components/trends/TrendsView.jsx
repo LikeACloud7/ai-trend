@@ -78,8 +78,10 @@ function WordTracker({ scope, papers, ready }) {
   const t = useText();
   const [text, setText] = useState('agent, reasoning, diffusion, transformer');
   const deferred = useDeferredValue(text);
+  // Going through every title takes a moment, so the chart's frame is drawn first.
+  const counting = useDeferredValue(ready, false);
   const words = useMemo(() => parseWords(deferred), [deferred]);
-  const series = useMemo(() => (ready && words.length ? countWords(papers, scope, words) : []), [ready, papers, scope, words]);
+  const series = useMemo(() => (counting && words.length ? countWords(papers, scope, words) : []), [counting, papers, scope, words]);
   return (
     <Figure
       id="words"
@@ -98,7 +100,7 @@ function WordTracker({ scope, papers, ready }) {
         <span>{t.wordsInput(MAX_WORDS)}</span>
         <input type="text" value={text} onChange={(event) => setText(event.target.value)} spellCheck="false" autoCapitalize="none" />
       </label>
-      {!ready ? <p className="muted chart-wait">{t.wordsLoading}</p> : series.length ? <WordLines scope={scope} series={series} /> : <p className="muted chart-wait">{t.wordsEmpty}</p>}
+      {!counting ? <p className="muted chart-wait">{t.wordsLoading}</p> : series.length ? <WordLines scope={scope} series={series} /> : <p className="muted chart-wait">{t.wordsEmpty}</p>}
     </Figure>
   );
 }
@@ -189,6 +191,8 @@ function Picks({ rows, selected, onTopic }) {
 export function TrendsView({ summary, trends, scope, venues, topic, papers, ready, onTopic, onOpenPapers, onOpenRail }) {
   const t = useText();
   const { first, last, years } = scope;
+  // The top of the page first; the charts below it follow without holding up the view switch.
+  const below = useDeferredValue(true, false);
   const pairs = useMemo(() => scope.pairs.filter((pair) => pair.direction === 'up').sort((a, b) => b.change - a.change).slice(0, 12), [scope]);
   const order = useMemo(() => summary.topics.map((item) => item.id), [summary]);
   const termRows = useMemo(() => {
@@ -242,123 +246,127 @@ export function TrendsView({ summary, trends, scope, venues, topic, papers, read
         <TopicMap scope={scope} selected={topic} onSelect={onTopic} />
       </Figure>
 
-      <Figure
-        id="ranking"
-        title={t.rankingTitle}
-        lead={t.rankingLead}
-        table={() => ({ columns: statColumns(t.column.topic), rows: [...scope.topics].sort((a, b) => b.change - a.change).map((row) => statRow(row)) })}
-      >
-        {ranked.length ? <ShiftRows rows={ranked} max={rankMax} ticks={ticksUpTo(rankMax).filter((tick) => tick <= rankMax)} first={first} last={last} selected={topic} onSelect={onTopic} /> : <p className="muted">{t.nothingClear}</p>}
-      </Figure>
+      {below && (
+        <>
+          <Figure
+            id="ranking"
+            title={t.rankingTitle}
+            lead={t.rankingLead}
+            table={() => ({ columns: statColumns(t.column.topic), rows: [...scope.topics].sort((a, b) => b.change - a.change).map((row) => statRow(row)) })}
+          >
+            {ranked.length ? <ShiftRows rows={ranked} max={rankMax} ticks={ticksUpTo(rankMax).filter((tick) => tick <= rankMax)} first={first} last={last} selected={topic} onSelect={onTopic} /> : <p className="muted">{t.nothingClear}</p>}
+          </Figure>
 
-      <Figure
-        id="pairs"
-        title={t.pairsTitle}
-        lead={t.pairsLead}
-        table={() => ({ columns: [t.column.pair, ...years.map(t.papersIn), t.column.shareChange], rows: [...scope.pairs].filter((pair) => pair.direction === 'up').sort((a, b) => b.change - a.change).slice(0, 40).map((pair) => [`${pair.a.label} + ${pair.b.label}`, ...pair.counts.map(number), t.points(signed(pair.change))]) })}
-      >
-        {pairs.length ? (
-          <div className="pairs">
-            <PairArcs scope={scope} pairs={pairs} order={order} selected={topic} onSelect={onTopic} />
-            <ol>
-              {pairs.slice(0, 7).map((pair) => (
-                <li key={`${pair.a.id}-${pair.b.id}`} className={topic && (pair.a.id === topic || pair.b.id === topic) ? 'is-on' : ''}>
-                  <span>
-                    {pair.a.label} + {pair.b.label}
-                  </span>
-                  <span className="pair-value">
-                    {t.papersBefore(pair.counts[0])} <span aria-hidden="true">→</span> <strong>{t.papers(pair.counts.at(-1))}</strong>
-                  </span>
-                </li>
+          <Figure
+            id="pairs"
+            title={t.pairsTitle}
+            lead={t.pairsLead}
+            table={() => ({ columns: [t.column.pair, ...years.map(t.papersIn), t.column.shareChange], rows: [...scope.pairs].filter((pair) => pair.direction === 'up').sort((a, b) => b.change - a.change).slice(0, 40).map((pair) => [`${pair.a.label} + ${pair.b.label}`, ...pair.counts.map(number), t.points(signed(pair.change))]) })}
+          >
+            {pairs.length ? (
+              <div className="pairs">
+                <PairArcs scope={scope} pairs={pairs} order={order} selected={topic} onSelect={onTopic} />
+                <ol>
+                  {pairs.slice(0, 7).map((pair) => (
+                    <li key={`${pair.a.id}-${pair.b.id}`} className={topic && (pair.a.id === topic || pair.b.id === topic) ? 'is-on' : ''}>
+                      <span>
+                        {pair.a.label} + {pair.b.label}
+                      </span>
+                      <span className="pair-value">
+                        {t.papersBefore(pair.counts[0])} <span aria-hidden="true">→</span> <strong>{t.papers(pair.counts.at(-1))}</strong>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : (
+              <p className="muted">{t.noPairs}</p>
+            )}
+          </Figure>
+
+          <Figure
+            id="terms"
+            title={t.termsTitle}
+            lead={t.termsLead(years)}
+            table={() => ({ columns: [t.column.term, ...years.map(t.perThousandIn)], rows: [...termRows.up, ...termRows.down].map((row) => [row.term, ...row.shares.map(perThousand)]) })}
+          >
+            <div className="term-columns">
+              <TermList title={t.risingTerms} rows={termRows.up} direction="up" onOpen={(term) => onOpenPapers({ query: term.includes(' ') ? `"${term}"` : term })} />
+              <TermList title={t.fallingTerms} rows={termRows.down} direction="down" onOpen={(term) => onOpenPapers({ query: term.includes(' ') ? `"${term}"` : term })} />
+            </div>
+          </Figure>
+
+          <WordTracker scope={scope} papers={papers} ready={ready} />
+
+          <Figure
+            id="models"
+            title={t.modelsTitle}
+            lead={t.modelsLead}
+            table={() => ({ columns: statColumns(t.column.model), rows: scope.models.map((row) => statRow(row, row.name)) })}
+          >
+            <div className="minis">
+              {scope.models.map((model) => (
+                <MiniTrend key={model.name} label={model.name} years={years} shares={model.shares} counts={model.counts} direction={model.direction} max={Math.max(...scope.models.flatMap((item) => item.shares))} />
               ))}
-            </ol>
-          </div>
-        ) : (
-          <p className="muted">{t.noPairs}</p>
-        )}
-      </Figure>
+            </div>
+          </Figure>
 
-      <Figure
-        id="terms"
-        title={t.termsTitle}
-        lead={t.termsLead(years)}
-        table={() => ({ columns: [t.column.term, ...years.map(t.perThousandIn)], rows: [...termRows.up, ...termRows.down].map((row) => [row.term, ...row.shares.map(perThousand)]) })}
-      >
-        <div className="term-columns">
-          <TermList title={t.risingTerms} rows={termRows.up} direction="up" onOpen={(term) => onOpenPapers({ query: term.includes(' ') ? `"${term}"` : term })} />
-          <TermList title={t.fallingTerms} rows={termRows.down} direction="down" onOpen={(term) => onOpenPapers({ query: term.includes(' ') ? `"${term}"` : term })} />
-        </div>
-      </Figure>
+          <Figure
+            id="language-models"
+            title={t.languageModelsTitle}
+            lead={t.languageModelsLead(steepest.name)}
+            table={() => ({ columns: [t.column.conference, ...trends.years.map(t.year)], rows: languageModels.map((venue) => [venue.name, ...trends.years.map((year) => (venue.years.includes(year) ? share(venue.shares[venue.years.indexOf(year)]) : t.noPapers))]) })}
+          >
+            <ShiftRows
+              rows={languageModels.map((venue) => ({ ...venue, label: venue.years.at(-1) === last || !venue.years.length ? venue.name : t.until(venue.name, venue.years.at(-1)), className: `venue-${venue.id} ${venues.size && !venues.has(venue.id) ? 'is-muted' : ''}` }))}
+              max={1}
+              ticks={[0, 0.25, 0.5, 0.75, 1]}
+              first={trends.years[0]}
+              last={trends.years.at(-1)}
+            />
+          </Figure>
 
-      <WordTracker scope={scope} papers={papers} ready={ready} />
+          <Figure
+            id="venues"
+            title={t.venuesTitle}
+            lead={t.venuesLead}
+            note={
+              <>
+                <span className="ink-marks">
+                  <Trend direction="up" /> <Trend direction="down" />
+                </span>{' '}
+                {t.venuesNote(trends.years[0])}
+              </>
+            }
+          >
+            <VenueFields trends={trends} summary={summary} venues={venues} activeField={activeField} onOpenPapers={onOpenPapers} />
+          </Figure>
 
-      <Figure
-        id="models"
-        title={t.modelsTitle}
-        lead={t.modelsLead}
-        table={() => ({ columns: statColumns(t.column.model), rows: scope.models.map((row) => statRow(row, row.name)) })}
-      >
-        <div className="minis">
-          {scope.models.map((model) => (
-            <MiniTrend key={model.name} label={model.name} years={years} shares={model.shares} counts={model.counts} direction={model.direction} max={Math.max(...scope.models.flatMap((item) => item.shares))} />
-          ))}
-        </div>
-      </Figure>
+          <Figure
+            id="picks"
+            title={t.picksTitle}
+            lead={t.picksLead(first, last)}
+            note={t.picksNote(pickedTotal)}
+            table={() => ({ columns: [t.column.topic, t.column.picked, t.column.expected, t.column.ratio], rows: [...scope.picks].sort((a, b) => b.lift - a.lift).map((row) => [row.label, number(row.observed), number(Math.round(row.expected)), row.lift.toFixed(2)]) })}
+          >
+            {picks.length ? <Picks rows={picks} selected={topic} onTopic={onTopic} /> : <p className="muted">{t.noPicks}</p>}
+          </Figure>
 
-      <Figure
-        id="language-models"
-        title={t.languageModelsTitle}
-        lead={t.languageModelsLead(steepest.name)}
-        table={() => ({ columns: [t.column.conference, ...trends.years.map(t.year)], rows: languageModels.map((venue) => [venue.name, ...trends.years.map((year) => (venue.years.includes(year) ? share(venue.shares[venue.years.indexOf(year)]) : t.noPapers))]) })}
-      >
-        <ShiftRows
-          rows={languageModels.map((venue) => ({ ...venue, label: venue.years.at(-1) === last || !venue.years.length ? venue.name : t.until(venue.name, venue.years.at(-1)), className: `venue-${venue.id} ${venues.size && !venues.has(venue.id) ? 'is-muted' : ''}` }))}
-          max={1}
-          ticks={[0, 0.25, 0.5, 0.75, 1]}
-          first={trends.years[0]}
-          last={trends.years.at(-1)}
-        />
-      </Figure>
+          <Figure
+            id="authors"
+            title={t.authorsTitle}
+            lead={t.authorsLead(share(large[0]), share(large[1]), large[1] > large[0])}
+            table={() => ({ columns: [t.column.authors, ...yearColumns], rows: scope.authors.map(({ shares }, index) => [t.authorCount(index + 1, index === scope.authors.length - 1), ...shares.map((value) => share(value))]) })}
+          >
+            <AuthorColumns scope={scope} />
+          </Figure>
 
-      <Figure
-        id="venues"
-        title={t.venuesTitle}
-        lead={t.venuesLead}
-        note={
-          <>
-            <span className="ink-marks">
-              <Trend direction="up" /> <Trend direction="down" />
-            </span>{' '}
-            {t.venuesNote(trends.years[0])}
-          </>
-        }
-      >
-        <VenueFields trends={trends} summary={summary} venues={venues} activeField={activeField} onOpenPapers={onOpenPapers} />
-      </Figure>
-
-      <Figure
-        id="picks"
-        title={t.picksTitle}
-        lead={t.picksLead(first, last)}
-        note={t.picksNote(pickedTotal)}
-        table={() => ({ columns: [t.column.topic, t.column.picked, t.column.expected, t.column.ratio], rows: [...scope.picks].sort((a, b) => b.lift - a.lift).map((row) => [row.label, number(row.observed), number(Math.round(row.expected)), row.lift.toFixed(2)]) })}
-      >
-        {picks.length ? <Picks rows={picks} selected={topic} onTopic={onTopic} /> : <p className="muted">{t.noPicks}</p>}
-      </Figure>
-
-      <Figure
-        id="authors"
-        title={t.authorsTitle}
-        lead={t.authorsLead(share(large[0]), share(large[1]), large[1] > large[0])}
-        table={() => ({ columns: [t.column.authors, ...yearColumns], rows: scope.authors.map(({ shares }, index) => [t.authorCount(index + 1, index === scope.authors.length - 1), ...shares.map((value) => share(value))]) })}
-      >
-        <AuthorColumns scope={scope} />
-      </Figure>
-
-      <section className="method">
-        <h2>{t.methodTitle}</h2>
-        <p>{t.method}</p>
-      </section>
+          <section className="method">
+            <h2>{t.methodTitle}</h2>
+            <p>{t.method}</p>
+          </section>
+        </>
+      )}
     </main>
   );
 }

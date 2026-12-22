@@ -33,7 +33,7 @@ export function Reader({ paper, wide, activeTopic, onTopic, onClose }) {
           )}
         </div>
         <h2>{paper.title}</h2>
-        <p className="reader-authors">{paper.authors.join(', ')}</p>
+        <p className="reader-authors">{paper.authors?.join(', ')}</p>
 
         <div className="reader-links">
           <a className="button button-main" href={paper.url} target="_blank" rel="noreferrer">

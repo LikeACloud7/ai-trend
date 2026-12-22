@@ -1,23 +1,9 @@
-import { useEffect, useState } from 'react';
-import { fetchJson } from './data.js';
 import { plainWords } from './words.js';
 
 // A change counts as real when it is unlikely to be chance (about 1 in 100) …
 const SURE = 2.58;
 // … and, for topics, when counting only each paper's main topic points the same way. Papers carry slightly more
 // topics every year, which alone makes most shares creep up.
-
-export function useTrends(wanted) {
-  const [state, setState] = useState({ trends: null, failed: false });
-  useEffect(() => {
-    if (!wanted || state.trends) return;
-    fetchJson('trends.json').then(
-      (trends) => setState({ trends, failed: false }),
-      () => setState({ trends: null, failed: true }),
-    );
-  }, [wanted, state.trends]);
-  return state;
-}
 
 function zScore(before, beforeTotal, after, afterTotal) {
   if (!beforeTotal || !afterTotal) return 0;
@@ -161,11 +147,13 @@ export function parseWords(text) {
 export function countWords(papers, scope, words) {
   const compared = new Set(scope.compared.map((edition) => `${edition.conference}-${edition.year}`));
   const counts = words.map(() => scope.years.map(() => 0));
+  // Anything but a letter, digit or plus sign separates words, as in plainWords().
+  const tests = words.map((word) => new RegExp(`(?:^|[^\\p{L}\\p{N}+])${word.replaceAll('+', '\\+').replaceAll(' ', '[^\\p{L}\\p{N}+]+')}`, 'u'));
   for (const paper of papers) {
     if (!compared.has(`${paper.conference}-${paper.year}`)) continue;
     const year = scope.years.indexOf(paper.year);
-    words.forEach((word, index) => {
-      if (paper.titleWords.includes(` ${word}`)) counts[index][year] += 1;
+    tests.forEach((test, index) => {
+      if (test.test(paper.titleText)) counts[index][year] += 1;
     });
   }
   return words.map((word, index) => ({ word, counts: counts[index], shares: counts[index].map((value, year) => value / scope.papers[year]) }));

@@ -49,7 +49,7 @@ export function cleanTitle(value) {
 
 const SOURCE_INDEX = { 'ACL Anthology': 0, OpenReview: 1, 'Conference site': 2 };
 export const PRESENTATIONS = ['none', 'oral', 'spotlight'];
-export const ROWS_PER_ABSTRACT_FILE = 150;
+export const ROWS_PER_ABSTRACT_FILE = 50;
 
 // Row layout, kept positional to keep the browser payload small:
 // [id, title, authors, presentation, topics, keywords, source, detailsPending]

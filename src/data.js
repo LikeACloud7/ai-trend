@@ -1,134 +1,223 @@
-import { useEffect, useRef, useState } from 'react';
-import { plainWords } from './words.js';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { addPeople, byGroupAndOrder, venueDecoder } from './papers.js';
 
 const DATA_BASE = `${import.meta.env.BASE_URL}data/`;
-// Matches ROWS_PER_ABSTRACT_FILE in scripts/lib/aggregate.mjs.
-const ROWS_PER_ABSTRACT_FILE = 150;
+const STORE = 'atlas-data';
 
-export const MARKS = [
-  { id: 'oral', label: 'Oral' },
-  { id: 'spotlight', label: 'Spotlight' },
-];
+/* Files carry a version that changes with their content, so a copy kept from an earlier visit is either current or
+   never asked for again. */
 
-export async function fetchJson(path, signal) {
-  const response = await fetch(`${DATA_BASE}${path}`, { cache: 'no-cache', signal });
+// Storage can be missing or refused (private mode, plain http); everything then comes from the network.
+const store = Promise.resolve()
+  .then(() => caches.open(STORE))
+  .catch(() => null);
+const urlOf = (path, version) => new URL(`${DATA_BASE}${path}?v=${version}`, window.location.href).href;
+
+async function fetchVersioned(path, version, { keep = false, ...options } = {}) {
+  const url = urlOf(path, version);
+  const kept = keep && (await store);
+  const known = kept && (await kept.match(url).catch(() => null));
+  if (known) return known.json();
+  const response = await fetch(url, options);
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
-  return response.json();
+  const copy = kept ? response.clone() : null;
+  const body = await response.json();
+  // A page left open across an update would get lists that no longer line up with each other.
+  if (body.version && body.version !== version) throw new Error(`${path} has changed`);
+  if (copy) kept.put(url, copy).catch(() => {});
+  return body;
 }
 
-function paperLinks(source, id, conference, year) {
-  if (source === 0) return { url: `https://aclanthology.org/${id}/`, pdf: `https://aclanthology.org/${id}.pdf` };
-  if (source === 1) return { url: `https://openreview.net/forum?id=${id}`, pdf: `https://openreview.net/pdf?id=${id}` };
-  return { url: `https://${conference.host}/virtual/${year}/poster/${id.split('-').at(-1)}`, pdf: null };
+async function dropOldCopies(urls) {
+  const kept = await store;
+  if (!kept) return;
+  const current = new Set(urls);
+  for (const request of await kept.keys()) if (!current.has(request.url)) await kept.delete(request);
 }
 
-// Hyphens read as spaces in a search, so "multi agent" and "multi-agent" find the same papers.
-export const spaced = (text) => text.toLowerCase().replace(/[-\u2010-\u2013]/g, ' ');
+/* The first screen, written into index.html by the build. */
 
-// Rows are positional; see compactShard() in scripts/lib/aggregate.mjs.
-function decodeShard(shard, summary) {
-  const venueOrder = summary.conferences.findIndex((item) => item.id === shard.conference);
-  const conference = summary.conferences[venueOrder];
-  return shard.rows.map(([id, title, authors, mark, topics, keywords, source], index) => ({
-    key: `${shard.conference}-${shard.year}/${id}`,
-    id,
-    title,
-    authors,
-    keywords,
-    mark: mark ? MARKS[mark - 1].id : null,
-    conference: shard.conference,
-    conferenceName: conference.name,
-    year: shard.year,
-    // Newest year first, orals then spotlights within it, then the latest venue; rows arrive in title order.
-    group: (3000 - shard.year) * 3 + (mark ? mark - 1 : 2),
-    order: ((12 - (conference.expectedMonth ?? 0)) * 100 + venueOrder) * 100_000 + index,
-    topics: topics.map((topic) => summary.topics[topic]),
-    abstractFile: `abstracts/${shard.conference}-${shard.year}/${Math.floor(index / ROWS_PER_ABSTRACT_FILE)}.json`,
-    ...paperLinks(source, id, conference, shard.year),
-    haystack: spaced(`${title}\n${authors.join(', ')}\n${keywords.join(', ')}`),
-    titleWords: ` ${plainWords(title)}`,
-  }));
+function readStart() {
+  const data = JSON.parse(document.getElementById('start-data').textContent);
+  const venues = new Map(data.summary.venues.map((venue) => [`${venue.conference}-${venue.year}`, venueDecoder(data.summary, venue)]));
+  const matches = data.rows.map(([venue, index, id, title, mark, topics, source, authors, keywords]) => {
+    const paper = venues.get(venue)(index, id, title, mark, topics, source);
+    addPeople(paper, authors, keywords);
+    return paper;
+  });
+  const counts = Object.fromEntries(Object.entries(data.counts).map(([name, value]) => [name, Array.isArray(value) ? new Map(value) : value]));
+  if (matches[0]) details.set(matches[0].key, data.abstract);
+  return { summary: data.summary, trendsVersion: data.trendsVersion, result: { matches, total: data.total, counts, yearTotals: new Map(data.yearTotals), tokens: [] } };
 }
 
-const byGroupAndOrder = (a, b) => a.group - b.group || a.order - b.order;
+/* Paper lists. Titles, topics and marks of every venue come first, then authors and keywords. */
 
-export function useSummary() {
-  const [state, setState] = useState({ summary: null, error: null });
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchJson('summary.json', controller.signal)
-      .then((summary) => setState({ summary, error: null }))
-      .catch((error) => !controller.signal.aborted && setState({ summary: null, error }));
-    return () => controller.abort();
-  }, []);
-  return state;
-}
+const PARALLEL = 6;
+const PUBLISH_EVERY = 150;
 
-// Newest lists first, so the default view is complete after the first few files.
-export function usePapers(summary) {
-  const [state, setState] = useState({ papers: [], loaded: 0, total: 0, failed: 0 });
+function createLibrary({ summary, result }) {
+  // The records of the first screen carry on into the lists, so nothing on it is redrawn.
+  const shown = new Map(result.matches.map((paper) => [paper.key, paper]));
+  const failed = new Set();
+  // `listed`: every title is here. `complete`: authors and keywords too. `version` changes with either.
+  let state = { papers: [], loaded: 0, total: 0, failed: 0, listed: false, complete: false, version: 0 };
+  const listeners = new Set();
+  const byVenue = new Map();
+  let arrived = [];
+  let timer = 0;
+  let started = false;
 
-  useEffect(() => {
-    if (!summary) return undefined;
-    const controller = new AbortController();
-    const alive = () => !controller.signal.aborted;
-    const queue = summary.venues.filter((venue) => venue.file).sort((a, b) => b.year - a.year || b.papers - a.papers);
-    setState({ papers: [], loaded: 0, total: queue.length, failed: 0 });
+  const publish = (change = {}) => {
+    clearTimeout(timer);
+    timer = 0;
+    const papers = arrived.length ? state.papers.concat(...arrived).sort(byGroupAndOrder) : state.papers;
+    arrived = [];
+    state = { ...state, ...change, papers, version: state.version + 1 };
+    for (const listener of listeners) listener();
+  };
+  // Several files land close together; one update for all of them keeps the page responsive.
+  const publishSoon = () => {
+    timer ||= setTimeout(publish, PUBLISH_EVERY);
+  };
 
+  const each = async (venues, job) => {
     let cursor = 0;
     const worker = async () => {
-      while (alive() && cursor < queue.length) {
-        const venue = queue[cursor];
+      while (cursor < venues.length) {
+        const venue = venues[cursor];
         cursor += 1;
         try {
-          const rows = decodeShard(await fetchJson(venue.file, controller.signal), summary);
-          if (alive()) setState((current) => ({ ...current, papers: current.papers.concat(rows).sort(byGroupAndOrder), loaded: current.loaded + 1 }));
+          await job(venue, `${venue.conference}-${venue.year}`);
         } catch {
-          if (alive()) setState((current) => ({ ...current, loaded: current.loaded + 1, failed: current.failed + 1 }));
+          failed.add(venue.file);
         }
+        state = { ...state, loaded: state.loaded + 1, failed: failed.size };
+        publishSoon();
       }
     };
-    Promise.all([worker(), worker(), worker(), worker()]);
-    return () => controller.abort();
-  }, [summary]);
+    await Promise.all(Array.from({ length: PARALLEL }, worker));
+  };
 
-  return { ...state, done: state.total > 0 && state.loaded === state.total };
+  return {
+    get: () => state,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    // `wanted(venue)` puts the lists the address asks for ahead of the rest; otherwise the newest come first.
+    async start(wanted) {
+      if (started) return;
+      started = true;
+      const venues = summary.venues.filter((venue) => venue.file).sort((a, b) => wanted(b) - wanted(a) || b.year - a.year || b.papers - a.papers);
+      state = { ...state, total: venues.length * 2 };
+
+      await each(venues, async (venue, key) => {
+        const { ids, titles, marks, topics, sources } = await fetchVersioned(`browse/${key}.json`, venue.version, { keep: true });
+        const decode = venueDecoder(summary, venue);
+        const papers = ids.map((id, index) => shown.get(`${key}/${id}`) ?? decode(index, id, titles[index], marks[index], topics[index], sources[index]));
+        byVenue.set(key, papers);
+        arrived.push(papers);
+      });
+      publish({ listed: true });
+
+      await each(venues, async (venue, key) => {
+        const papers = byVenue.get(key);
+        if (!papers) throw new Error(`${key} has no list`);
+        const { authors, keywords } = await fetchVersioned(`people/${key}.json`, venue.version, { keep: true, priority: 'low' });
+        papers.forEach((paper, index) => paper.authors ?? addPeople(paper, authors[index], keywords[index]));
+      });
+      publish({ complete: true });
+      dropOldCopies(venues.flatMap((venue) => ['browse', 'people'].map((name) => urlOf(`${name}/${venue.conference}-${venue.year}.json`, venue.version)))).catch(() => {});
+    },
+  };
 }
 
-const abstractFiles = new Map();
+export function useLibrary() {
+  return useSyncExternalStore(library.subscribe, library.get);
+}
 
-function loadAbstractFile(file) {
-  if (!abstractFiles.has(file)) {
-    abstractFiles.set(
+/* Counts behind the trends view. */
+
+let trendsRequest = null;
+let loadedTrends = null;
+
+export function loadTrends() {
+  trendsRequest ??= fetchVersioned('trends.json', start.trendsVersion).then(
+    (trends) => {
+      loadedTrends = trends;
+      return trends;
+    },
+    (error) => {
+      trendsRequest = null;
+      throw error;
+    },
+  );
+  return trendsRequest;
+}
+
+export function useTrends(wanted) {
+  const [failed, setFailed] = useState(false);
+  const [, setReady] = useState(Boolean(loadedTrends));
+  useEffect(() => {
+    if (!wanted || loadedTrends) return;
+    setFailed(false);
+    loadTrends().then(
+      () => setReady(true),
+      () => setFailed(true),
+    );
+  }, [wanted]);
+  return { trends: wanted ? loadedTrends : null, failed };
+}
+
+/* Abstracts, a small file at a time. */
+
+const details = new Map();
+const requests = new Map();
+
+// Also called when the pointer rests on a row, so the abstract is usually there by the time it is clicked.
+export function loadDetails(paper) {
+  if (details.has(paper.key)) return Promise.resolve();
+  const { file, version } = paper.abstracts;
+  if (!requests.has(file)) {
+    const venue = paper.key.slice(0, paper.key.indexOf('/'));
+    requests.set(
       file,
-      fetchJson(file).catch((error) => {
-        abstractFiles.delete(file);
-        throw error;
-      }),
+      fetchVersioned(file, version)
+        .then((body) => Object.entries(body).forEach(([id, value]) => details.set(`${venue}/${id}`, value)))
+        .finally(() => requests.delete(file)),
     );
   }
-  return abstractFiles.get(file);
+  return requests.get(file).then(() => {
+    if (!details.has(paper.key)) throw new Error(`${paper.key} is not in ${file}`);
+  });
 }
 
 // status: loading, ready or failed. `retry` asks for the same file again.
 export function useDetails(paper) {
-  const [state, setState] = useState({ key: null, status: 'loading' });
+  const [settled, setSettled] = useState({ key: null, failed: false });
   const [attempt, setAttempt] = useState(0);
-  const latest = useRef(null);
 
   useEffect(() => {
-    if (!paper) return;
-    latest.current = paper.key;
-    loadAbstractFile(paper.abstractFile).then(
-      (file) => {
-        if (latest.current !== paper.key) return;
-        const [abstract, keywords, openreviewId] = file[paper.id] ?? ['', [], ''];
-        setState({ key: paper.key, status: 'ready', abstract, keywords, openreviewId });
-      },
-      () => latest.current === paper.key && setState({ key: paper.key, status: 'failed' }),
+    if (!paper || details.has(paper.key)) return undefined;
+    let current = true;
+    setSettled({ key: null, failed: false });
+    loadDetails(paper).then(
+      () => current && setSettled({ key: paper.key, failed: false }),
+      () => current && setSettled({ key: paper.key, failed: true }),
     );
-  }, [paper, attempt]);
+    return () => {
+      current = false;
+    };
+  }, [paper?.key, attempt]);
 
-  const current = paper && state.key === paper.key ? state : { status: 'loading' };
-  return { ...current, retry: () => setAttempt((value) => value + 1) };
+  return useMemo(() => {
+    const retry = () => setAttempt((value) => value + 1);
+    const known = paper && details.get(paper.key);
+    if (known) return { status: 'ready', abstract: known[0], keywords: known[1], openreviewId: known[2], retry };
+    return { status: paper && settled.key === paper.key && settled.failed ? 'failed' : 'loading', retry };
+  }, [paper?.key, settled]);
 }
+
+// Missing when the data was never built; App then explains how to.
+export const start = document.getElementById('start-data') ? readStart() : null;
+export const library = start && createLibrary(start);
