@@ -11,8 +11,8 @@
 
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { CONFERENCES, SOURCES, TRACKS } from './conferences.mjs';
-import { buildCube, buildEmergingTerms, compactShard } from './lib/aggregate.mjs';
+import { CONFERENCES } from './conferences.mjs';
+import { compactShard } from './lib/aggregate.mjs';
 import { titleKey } from './lib/text.mjs';
 import { aclEventUrl, collectAclVenue } from './sources/acl-anthology.mjs';
 import {
@@ -22,7 +22,8 @@ import {
   virtualListUrl,
   virtualPaperUrl,
 } from './sources/virtual-site.mjs';
-import { classifyPaper, getTopic, TOPIC_TAXONOMY } from './taxonomy.mjs';
+import { collectPresentations, presentationFromSubtype, presentationSource } from './sources/presentations.mjs';
+import { classifyPaper, FIELDS, TOPICS } from './taxonomy.mjs';
 
 const NOW = new Date();
 const TODAY = NOW.toISOString().slice(0, 10);
@@ -356,15 +357,43 @@ async function writeFullShard(key, papers) {
   await writeFile(`data/full/${key}.json`, `${JSON.stringify(papers, null, 2)}\n`);
 }
 
-function classify(paper) {
+// Topics are worked out from the title, keywords and abstract on every run, so the archive in data/full
+// holds collected facts only and a taxonomy edit does not rewrite it.
+function withoutTopics(paper) {
   const { primaryCategory, categories, categoryScores, ...rest } = paper;
-  const classification = classifyPaper(rest);
-  return {
-    ...rest,
-    primaryCategory: classification.primaryCategory,
-    categories: classification.categories,
-    categoryScores: classification.categoryScores,
-  };
+  return rest;
+}
+
+// Oral and spotlight lists appear around the conference itself, weeks after the accepted list, and keep
+// changing until it is over. A failed or shrunken answer keeps what is already known.
+async function refreshPresentations(venues, marks) {
+  const due = [...venues.values()].filter(({ conf, year, papers }) => {
+    if (!papers.length || !presentationSource(conf, year)) return false;
+    if (ONLY) return ONLY.has(venueKey(conf, year));
+    if (!marks[venueKey(conf, year)]) return true;
+    return year >= (REFRESH === 'full' ? CURRENT_YEAR - 1 : CURRENT_YEAR);
+  });
+
+  await Promise.all(
+    due.map(async ({ conf, year, papers }) => {
+      const key = venueKey(conf, year);
+      const known = marks[key];
+      try {
+        const found = await collectPresentations(conf, year, papers);
+        const total = found.oral.length + found.spotlight.length;
+        const before = (known?.oral.length ?? 0) + (known?.spotlight.length ?? 0);
+        if (!total) return;
+        if (total < before * SHRINK_GUARD) {
+          console.warn(`${conf.name} ${year}: keeping ${before} oral and spotlight marks, the source now lists ${total}`);
+          return;
+        }
+        marks[key] = { source: presentationSource(conf, year).page, oral: found.oral.sort(byCodePoint), spotlight: found.spotlight.sort(byCodePoint) };
+        console.log(`${conf.name} ${year}: ${found.oral.length} orals, ${found.spotlight.length} spotlights (${found.unmatched.length} listed titles match no main-track paper)`);
+      } catch (error) {
+        console.warn(`${conf.name} ${year}: oral and spotlight list not refreshed (${describeError(error)})`);
+      }
+    }),
+  );
 }
 
 async function main() {
@@ -376,6 +405,7 @@ async function main() {
   );
   const collectionLog = await readJson('data/collection-log.json', {});
   const otherTrackIds = await readJson('data/other-track-ids.json', {});
+  const presentationMarks = await readJson('data/presentations.json', {});
   const previousSummary = await readJson('public/data/summary.json', null);
   const years = range(YEAR_START, YEAR_END);
   const budget = { remaining: DETAIL_BUDGET };
@@ -412,8 +442,9 @@ async function main() {
     processFamily(CONFERENCES.filter((conf) => conf.source === 'virtual'), newestFirst),
   ]);
 
-  const subtypes = new Set(['accepted']);
-  const allPapers = [];
+  await refreshPresentations(venues, presentationMarks);
+
+  const mainPapers = [];
   const changes = [];
   let anyShardChanged = false;
 
@@ -429,13 +460,23 @@ async function main() {
         seen.add(paper.id);
         return true;
       })
-      .map(classify)
+      .map(withoutTopics)
       .sort((a, b) => byCodePoint(a.track, b.track) || byCodePoint(a.title, b.title) || byCodePoint(a.id, b.id));
     venue.status.papers = venue.papers.length;
 
     if (!venue.papers.length) continue;
-    for (const paper of venue.papers) subtypes.add(paper.subtype ?? 'accepted');
-    allPapers.push(...venue.papers);
+    // The site covers the main conference; Findings stay in data/full only.
+    const marks = presentationMarks[key];
+    const orals = new Set(marks?.oral);
+    const spotlights = new Set(marks?.spotlight);
+    venue.main = venue.papers
+      .filter((paper) => paper.track === 'main')
+      .map((paper) => ({
+        ...paper,
+        presentation: orals.has(paper.id) ? 'oral' : spotlights.has(paper.id) ? 'spotlight' : presentationFromSubtype(paper.subtype),
+        topics: classifyPaper(paper).topics,
+      }));
+    mainPapers.push(...venue.main);
 
     const changed = JSON.stringify(venue.papers) !== venue.beforeJson;
     if (changed) {
@@ -456,11 +497,7 @@ async function main() {
     }
   }
 
-  const dictionaries = {
-    trackIndex: new Map(TRACKS.map((track, index) => [track.id, index])),
-    subtypeIndex: new Map([...subtypes].sort().map((subtype, index) => [subtype, index])),
-    topicIndex: new Map(TOPIC_TAXONOMY.map((topic, index) => [topic.id, index])),
-  };
+  const topicIndex = new Map(TOPICS.map((topic, index) => [topic.id, index]));
 
   const hash = createHash('sha256');
   const written = new Set();
@@ -470,16 +507,18 @@ async function main() {
       const key = venueKey(conf, year);
       const venue = venues.get(key);
       if (!venue) continue;
-      const summary = { ...venue.status };
-      if (venue.papers.length) {
+      const main = venue.main ?? [];
+      const summary = { ...venue.status, papers: main.length };
+      if (main.length) {
         const file = `papers/${key}.json`;
-        const body = `${JSON.stringify(compactShard(conf.id, year, venue.papers, dictionaries))}\n`;
+        const body = `${JSON.stringify(compactShard(conf.id, year, main, topicIndex))}\n`;
         await writeFile(`public/data/${file}`, body);
         written.add(`${key}.json`);
         hash.update(body);
         Object.assign(summary, {
           file,
-          bytes: Buffer.byteLength(body),
+          oral: main.filter((paper) => paper.presentation === 'oral').length,
+          spotlight: main.filter((paper) => paper.presentation === 'spotlight').length,
           firstCollectedAt: collectionLog[key].firstCollectedAt,
           lastChangedAt: collectionLog[key].lastChangedAt,
         });
@@ -493,8 +532,8 @@ async function main() {
     if (name.endsWith('.json') && !written.has(name)) await rm(`public/data/papers/${name}`);
   }
 
-  const categories = TOPIC_TAXONOMY.map(({ id, label, short, color }) => ({ id, label, short, color }));
-  hash.update(JSON.stringify(categories));
+  const fields = [...FIELDS.map(({ id, label }) => ({ id, label })), { id: 'other', label: 'Other' }];
+  hash.update(JSON.stringify([fields, TOPICS]));
   const contentHash = hash.digest('hex').slice(0, 16);
   // The timestamp marks the last real change, so a run that finds nothing new leaves every file untouched.
   const unchanged = !anyShardChanged && previousSummary?.contentHash === contentHash;
@@ -503,27 +542,20 @@ async function main() {
   const previousRun = await readJson('data/run-summary.json', null);
   const reportedChanges = unchanged && Array.isArray(previousRun?.changes) ? previousRun.changes : changes;
 
-  const statuses = venueSummaries.map(({ file, bytes, firstCollectedAt, lastChangedAt, ...status }) => status);
+  const statuses = orderedKeys.map((key) => venues.get(key).status);
   const summary = {
-    schema: 2,
+    schema: 3,
     generatedAt,
     contentHash,
     yearStart: YEAR_START,
     yearEnd: YEAR_END,
-    totalPapers: allPapers.length,
-    conferences: CONFERENCES.map(({ id, name, family, host, expectedMonth, irregular }) => ({ id, name, family, host, expectedMonth, irregular })),
-    years: [...new Set(allPapers.map((paper) => paper.year))].sort((a, b) => a - b),
-    tracks: TRACKS,
-    subtypes: [...subtypes].sort(),
-    sources: SOURCES,
-    categories,
-    cube: buildCube(allPapers),
+    totalPapers: mainPapers.length,
+    conferences: CONFERENCES.map(({ id, name, host, expectedMonth, irregular }) => ({ id, name, host, expectedMonth, irregular })),
+    years: [...new Set(mainPapers.map((paper) => paper.year))].sort((a, b) => a - b),
+    fields,
+    topics: TOPICS,
     venues: venueSummaries,
-    emergingTerms: buildEmergingTerms(allPapers, CONFERENCES),
   };
-
-  const topicTotals = new Map();
-  for (const paper of allPapers) topicTotals.set(paper.primaryCategory, (topicTotals.get(paper.primaryCategory) ?? 0) + 1);
 
   await writeFile('public/data/summary.json', `${JSON.stringify(summary)}\n`);
   await writeFile('data/source-status.json', `${JSON.stringify(statuses, null, 2)}\n`);
@@ -533,11 +565,15 @@ async function main() {
     `${JSON.stringify(Object.fromEntries(Object.entries(otherTrackIds).sort(([a], [b]) => byCodePoint(a, b))))}\n`,
   );
   await writeFile(
+    'data/presentations.json',
+    `${JSON.stringify(Object.fromEntries(Object.entries(presentationMarks).sort(([a], [b]) => byCodePoint(a, b))), null, 1)}\n`,
+  );
+  await writeFile(
     'data/run-summary.json',
     `${JSON.stringify(
       {
         generatedAt,
-        totalPapers: allPapers.length,
+        totalPapers: mainPapers.length,
         yearStart: YEAR_START,
         yearEnd: YEAR_END,
         changes: reportedChanges,
@@ -548,10 +584,6 @@ async function main() {
         collected: statuses.filter((status) => status.status === 'ok'),
         needsAttention: statuses.filter((status) => ['partial', 'stale', 'error'].includes(status.status)),
         notAvailable: statuses.filter((status) => ['upcoming', 'not_published'].includes(status.status)),
-        topCategories: [...topicTotals.entries()]
-          .sort((a, b) => b[1] - a[1])
-          .slice(0, 10)
-          .map(([id, count]) => ({ topic: getTopic(id).label, count, share: count / allPapers.length })),
       },
       null,
       2,
@@ -568,7 +600,7 @@ async function main() {
         .map((change) => (change.type === 'refreshed' ? `${change.name} details refreshed` : `${change.name} ${change.type} (${change.before} → ${change.after})`))
         .join(', ')
     : 'nothing changed';
-  console.log(`Wrote ${allPapers.length} papers across ${written.size} venue-years; ${changeText}.`);
+  console.log(`Wrote ${mainPapers.length} main-track papers across ${written.size} venue-years; ${changeText}.`);
   if (budget.remaining <= 0) console.log('Detail budget used up; remaining papers will be completed on the next run.');
 }
 
