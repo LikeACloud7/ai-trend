@@ -85,11 +85,13 @@ export function filtersFromUrl(summary) {
   const known = topic?.startsWith('field:') ? summary.fields.some((field) => `field:${field.id}` === topic) : summary.topics.some((item) => item.id === topic);
   if (known) filters.topic = topic;
   filters.query = params.get('q') ?? '';
-  return { filters, paperKey: params.get('paper') };
+  return { filters, paperKey: params.get('paper'), view: params.get('view') === 'trends' ? 'trends' : 'papers' };
 }
 
-export function filtersToUrl(filters, paperKey) {
+// Switching between the two views is a step the back button undoes; changing a filter is not.
+export function filtersToUrl(filters, paperKey, view, step) {
   const params = new URLSearchParams();
+  if (view === 'trends') params.set('view', view);
   if (filters.venues.size) params.set('venues', [...filters.venues].join(','));
   if (filters.years.size) params.set('years', [...filters.years].join(','));
   if (filters.marks.size) params.set('type', [...filters.marks].join(','));
@@ -98,5 +100,5 @@ export function filtersToUrl(filters, paperKey) {
   if (paperKey) params.set('paper', paperKey);
   const search = params.toString().replaceAll('%2C', ',').replaceAll('%3A', ':').replaceAll('%2F', '/');
   if (window.location.search === (search ? `?${search}` : '')) return;
-  window.history.replaceState(null, '', `${window.location.pathname}${search ? `?${search}` : ''}`);
+  window.history[step ? 'pushState' : 'replaceState'](null, '', `${window.location.pathname}${search ? `?${search}` : ''}`);
 }

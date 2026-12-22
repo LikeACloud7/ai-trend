@@ -5,8 +5,12 @@ import { emptyFilters, filtersFromUrl, filtersToUrl, isEmpty, search, toggled } 
 import { Reader } from './components/Reader.jsx';
 import { Results } from './components/Results.jsx';
 import { TopicRail } from './components/TopicRail.jsx';
+import { signed, TipLayer, Trend } from './components/trends/parts.jsx';
+import { TopicPanel } from './components/trends/TopicPanel.jsx';
+import { TrendsView } from './components/trends/TrendsView.jsx';
 import { downloadCsv, number, percent } from './format.js';
 import { useLanguage, useText } from './language.jsx';
+import { scopeTrends, useTrends } from './trends.js';
 
 const REPOSITORY = 'https://github.com/LikeACloud7/ai-trend';
 
@@ -39,31 +43,42 @@ function useMedia(query) {
   return matches;
 }
 
-function TopBar({ query, onQuery, theme, onToggleTheme, inputRef }) {
+const VIEWS = ['papers', 'trends'];
+
+function TopBar({ view, onView, query, onQuery, theme, onToggleTheme, inputRef }) {
   const { t, other, switchLanguage } = useLanguage();
   return (
-    <header className="topbar view-papers">
+    <header className={`topbar view-${view}`}>
       <a className="wordmark" href={import.meta.env.BASE_URL}>
         AI Research Trend Atlas
       </a>
-      <div className="search">
-        <Search size={18} aria-hidden="true" />
-        <input
-          ref={inputRef}
-          type="search"
-          value={query}
-          onChange={(event) => onQuery(event.target.value)}
-          placeholder={t.searchHint}
-          aria-label={t.searchHint}
-        />
-        {query ? (
-          <button type="button" className="icon-button" onClick={() => onQuery('')} aria-label={t.clearSearch}>
-            <X size={16} />
+      <nav className="views" aria-label={t.viewsLabel}>
+        {VIEWS.map((id) => (
+          <button type="button" key={id} className={view === id ? 'is-on' : ''} aria-current={view === id ? 'page' : undefined} onClick={() => onView(id)}>
+            {t.views[id]}
           </button>
-        ) : (
-          <kbd aria-hidden="true">/</kbd>
-        )}
-      </div>
+        ))}
+      </nav>
+      {view === 'papers' && (
+        <div className="search">
+          <Search size={18} aria-hidden="true" />
+          <input
+            ref={inputRef}
+            type="search"
+            value={query}
+            onChange={(event) => onQuery(event.target.value)}
+            placeholder={t.searchHint}
+            aria-label={t.searchHint}
+          />
+          {query ? (
+            <button type="button" className="icon-button" onClick={() => onQuery('')} aria-label={t.clearSearch}>
+              <X size={16} />
+            </button>
+          ) : (
+            <kbd aria-hidden="true">/</kbd>
+          )}
+        </div>
+      )}
       <div className="topbar-actions">
         <button type="button" className="language" lang={other.code} onClick={switchLanguage}>
           {other.name}
@@ -79,12 +94,15 @@ function TopBar({ query, onQuery, theme, onToggleTheme, inputRef }) {
   );
 }
 
-function VenueStrip({ conferences, counts, active, onToggle }) {
+// `editions` adds a column per year under each venue: how many papers it took.
+function VenueStrip({ conferences, counts, editions, years, active, onToggle }) {
   const t = useText();
+  const most = Math.max(...(editions ?? []).map((edition) => edition.papers));
   return (
-    <div className="venues" role="group" aria-label={t.conferences}>
+    <div className={`venues ${editions ? 'has-years' : ''}`} role="group" aria-label={t.conferences}>
       {conferences.map((conference) => {
         const on = !active.size || active.has(conference.id);
+        const perYear = editions && years.map((year) => editions.find((edition) => edition.conference === conference.id && edition.year === year)?.papers ?? 0);
         return (
           <button
             type="button"
@@ -94,7 +112,19 @@ function VenueStrip({ conferences, counts, active, onToggle }) {
             onClick={() => onToggle(conference.id)}
           >
             <strong>{conference.name}</strong>
-            <span>{number(counts.get(conference.id) ?? 0)}</span>
+            {perYear ? (
+              <span className="venue-years">
+                {perYear.map((papers, index) => (
+                  <span key={years[index]}>
+                    <b>{papers ? number(papers) : t.noPapers}</b>
+                    <i style={{ height: `${(papers / most) * 52}px` }} />
+                    <em>{years[index]}</em>
+                  </span>
+                ))}
+              </span>
+            ) : (
+              <span>{number(counts.get(conference.id) ?? 0)}</span>
+            )}
           </button>
         );
       })}
@@ -141,6 +171,8 @@ function Explorer({ summary }) {
   const [initial] = useState(() => filtersFromUrl(summary));
   const [filters, setFilters] = useState(initial.filters);
   const [paperKey, setPaperKey] = useState(initial.paperKey);
+  const [view, setView] = useState(initial.view);
+  const [panelOpen, setPanelOpen] = useState(false);
   const [railOpen, setRailOpen] = useState(false);
   const searchInput = useRef(null);
   const wide = useMedia('(min-width: 1160px)');
@@ -149,14 +181,22 @@ function Explorer({ summary }) {
   const deferred = useDeferredValue(filters);
   const { matches, counts, yearTotals, tokens } = useMemo(() => search(state.papers, deferred), [state.papers, deferred]);
 
+  const { trends, failed: trendsFailed } = useTrends(view === 'trends');
+  const scope = useMemo(() => trends && scopeTrends(trends, deferred.venues, summary), [trends, deferred.venues, summary]);
+
+  const shownView = useRef(view);
   useEffect(() => {
-    filtersToUrl(filters, paperKey);
-  }, [filters, paperKey]);
+    filtersToUrl(filters, paperKey, view, shownView.current !== view);
+    shownView.current = view;
+  }, [filters, paperKey, view]);
   useEffect(() => {
     const restore = () => {
       const next = filtersFromUrl(summary);
+      shownView.current = next.view;
       setFilters(next.filters);
       setPaperKey(next.paperKey);
+      setView(next.view);
+      setPanelOpen(false);
     };
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
@@ -174,16 +214,33 @@ function Explorer({ summary }) {
   const setTopic = (topic, keepPaper) => update((current) => ({ topic: current.topic === topic ? null : topic }), keepPaper);
   const reset = () => update(emptyFilters);
 
+  const openView = (next) => {
+    setView(next);
+    setPanelOpen(false);
+    window.scrollTo({ top: 0 });
+  };
+  // From a chart to the papers behind it: the venues stay, everything else is what the chart asked for.
+  const openPapers = (change, key = null) => {
+    setFilters((current) => ({ ...emptyFilters(), venues: current.venues, ...change }));
+    setPaperKey(key);
+    openView('papers');
+  };
+  const inspect = (topic) => {
+    update(() => ({ topic }), true);
+    setPanelOpen(true);
+  };
+
   useEffect(() => {
     const onKey = (event) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
       if (event.key === 'Escape') {
         if (railOpen) setRailOpen(false);
+        else if (view === 'trends') setPanelOpen(false);
         else if (!wide) setPaperKey(null);
         return;
       }
-      if (typing) return;
+      if (typing || view !== 'papers') return;
       if (event.key === '/') {
         event.preventDefault();
         searchInput.current?.focus();
@@ -196,9 +253,18 @@ function Explorer({ summary }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [matches, shown, wide, railOpen]);
+  }, [matches, shown, wide, railOpen, view]);
 
   const railCount = (id) => number(!id ? counts.allTopics : ((id.startsWith('field:') ? counts.fields.get(id.slice(6)) : counts.topics.get(id)) ?? 0));
+  const railChange = (id) => {
+    const change = id && scope?.byId.get(id);
+    if (!change) return null;
+    return (
+      <>
+        {signed(change.change)} <Trend direction={change.direction} />
+      </>
+    );
+  };
 
   const topicLabel = !filters.topic
     ? t.allTopics
@@ -207,123 +273,181 @@ function Explorer({ summary }) {
       : summary.topics.find((topic) => topic.id === filters.topic).label;
   const gaps = filters.marks.size ? missingMarks(summary, filters) : [];
   const share = state.done ? shareText(t, deferred, counts, yearTotals) : null;
-  const covering = railOpen || (!wide && Boolean(shown));
+  // The trends panel always has a topic when there is room for it: the chosen one, else the one that grew most.
+  const chosenStat = scope?.byId.get(filters.topic);
+  const stat = chosenStat ?? (wide ? scope?.rising[0] ?? scope?.topics[0] : null);
+  const covering = railOpen || (!wide && (view === 'trends' ? panelOpen && Boolean(stat) : Boolean(shown)));
 
   useEffect(() => {
     document.body.classList.toggle('is-covered', covering);
   }, [covering]);
 
   return (
-    <div className="app is-papers">
-      <TopBar
-        query={filters.query}
-        onQuery={(query) => update(() => ({ query }))}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        inputRef={searchInput}
-      />
-      <VenueStrip
-        conferences={summary.conferences}
-        counts={counts.venues}
-        active={filters.venues}
-        onToggle={(id) => update((current) => ({ venues: toggled(current.venues, id) }))}
-      />
-
-      <div className="columns">
-        <TopicRail
-          summary={summary}
-          figure={railCount}
-          active={filters.topic}
-          open={railOpen}
-          onClose={() => setRailOpen(false)}
-          onPick={(topic) => {
-            setTopic(topic);
-            // A field opens its topics; anything more specific is a final choice on a small screen.
-            if (!topic?.startsWith('field:')) setRailOpen(false);
-          }}
+    <TipLayer>
+      <div className={`app is-${view}`}>
+        <TopBar
+          view={view}
+          onView={openView}
+          query={filters.query}
+          onQuery={(query) => update(() => ({ query }))}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          inputRef={searchInput}
+        />
+        <VenueStrip
+          conferences={summary.conferences}
+          counts={counts.venues}
+          editions={view === 'trends' ? trends?.editions : null}
+          years={trends?.years}
+          active={filters.venues}
+          onToggle={(id) => update((current) => ({ venues: toggled(current.venues, id) }), view === 'trends')}
         />
 
-        <main className="list">
-          <div className="list-head">
-            <div className="list-filters">
-              <div className="toggles" role="group" aria-label={t.presentation}>
-                {MARKS.map((mark) => (
-                  <Toggle
-                    key={mark.id}
-                    className={`mark-${mark.id}`}
-                    label={mark.label}
-                    count={counts.marks.get(mark.id) ?? 0}
-                    on={filters.marks.has(mark.id)}
-                    onClick={() => update((current) => ({ marks: toggled(current.marks, mark.id) }))}
-                  />
-                ))}
-              </div>
-              <div className="toggles toggles-years" role="group" aria-label={t.years}>
-                {[...summary.years].reverse().map((year) => (
-                  <Toggle
-                    key={year}
-                    label={year}
-                    count={counts.years.get(year) ?? 0}
-                    on={filters.years.has(year)}
-                    onClick={() => update((current) => ({ years: toggled(current.years, year) }))}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="list-title">
-              <button type="button" className="rail-button" onClick={() => setRailOpen(true)}>
-                <ListFilter size={16} aria-hidden="true" />
-                {t.chooseTopic}
-              </button>
-              <h1>
-                {topicLabel} <span aria-live="polite">{t.papers(matches.length)}</span>
-              </h1>
-              <div className="list-actions">
-                {!isEmpty(filters) && (
-                  <button type="button" className="text-button" onClick={reset}>
-                    {t.clearAll}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="icon-button"
-                  onClick={() => downloadCsv(matches)}
-                  disabled={!matches.length || !state.done}
-                  aria-label={t.saveCsv}
-                  title={t.saveCsv}
-                >
-                  <Download size={17} />
-                </button>
-              </div>
-            </div>
-
-            {share && <p className="list-note">{share}</p>}
-            {gaps.length > 0 && <p className="list-note">{t.marksMissing(gaps.join(', '))}</p>}
-            {!state.done && (
-              <p className="list-note" role="status">
-                {t.loadingPapers(state.loaded, state.total || '…')}
-              </p>
-            )}
-            {state.failed > 0 && <p className="list-note">{t.listsFailed(state.failed)}</p>}
-          </div>
-
-          <Results
-            papers={matches}
-            tokens={tokens}
-            selected={shown}
-            done={state.done}
-            filters={filters}
+        <div className="columns">
+          <TopicRail
             summary={summary}
-            onSelect={(paper) => setPaperKey(paper.key)}
-            onShowOtherYears={() => update(() => ({ years: new Set() }))}
-            onReset={reset}
+            caption={view === 'trends' && scope ? t.railCaption(scope.first, scope.last) : null}
+            hidden={view === 'trends' ? 'other' : null}
+            figure={view === 'trends' ? railChange : railCount}
+            active={filters.topic}
+            open={railOpen}
+            onClose={() => setRailOpen(false)}
+            onPick={(topic) => {
+              if (view === 'trends') {
+                if (topic) inspect(topic);
+                else update(() => ({ topic: null }), true);
+                setRailOpen(false);
+                return;
+              }
+              setTopic(topic);
+              // A field opens its topics; anything more specific is a final choice on a small screen.
+              if (!topic?.startsWith('field:')) setRailOpen(false);
+            }}
           />
-        </main>
 
-        <Reader paper={shown} wide={wide} activeTopic={filters.topic} onTopic={(topic) => setTopic(topic, wide)} onClose={() => setPaperKey(null)} />
+          {view === 'trends' && !scope && (
+            <main className="message" aria-busy={!trendsFailed}>
+              {trendsFailed && <p>{t.trendsFailed}</p>}
+            </main>
+          )}
+          {view === 'trends' && scope && (
+            <>
+              <TrendsView
+                summary={summary}
+                trends={trends}
+                scope={scope}
+                venues={deferred.venues}
+                topic={chosenStat ? filters.topic : null}
+                papers={state.papers}
+                ready={state.done}
+                onTopic={inspect}
+                onOpenPapers={openPapers}
+                onOpenRail={() => setRailOpen(true)}
+              />
+              {stat && (wide || panelOpen) && (
+                <TopicPanel
+                  stat={stat}
+                  chosen={Boolean(chosenStat)}
+                  scope={scope}
+                  trends={trends}
+                  summary={summary}
+                  papers={state.papers}
+                  wide={wide}
+                  onTopic={inspect}
+                  onOpenPapers={openPapers}
+                  onOpenPaper={(paper, topic) => openPapers({ topic, years: new Set([paper.year]) }, paper.key)}
+                  onClose={() => setPanelOpen(false)}
+                />
+              )}
+            </>
+          )}
+
+          {view === 'papers' && (
+            <>
+              <main className="list">
+                <div className="list-head">
+                  <div className="list-filters">
+                    <div className="toggles" role="group" aria-label={t.presentation}>
+                      {MARKS.map((mark) => (
+                        <Toggle
+                          key={mark.id}
+                          className={`mark-${mark.id}`}
+                          label={mark.label}
+                          count={counts.marks.get(mark.id) ?? 0}
+                          on={filters.marks.has(mark.id)}
+                          onClick={() => update((current) => ({ marks: toggled(current.marks, mark.id) }))}
+                        />
+                      ))}
+                    </div>
+                    <div className="toggles toggles-years" role="group" aria-label={t.years}>
+                      {[...summary.years].reverse().map((year) => (
+                        <Toggle
+                          key={year}
+                          label={year}
+                          count={counts.years.get(year) ?? 0}
+                          on={filters.years.has(year)}
+                          onClick={() => update((current) => ({ years: toggled(current.years, year) }))}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="list-title">
+                    <button type="button" className="rail-button" onClick={() => setRailOpen(true)}>
+                      <ListFilter size={16} aria-hidden="true" />
+                      {t.chooseTopic}
+                    </button>
+                    <h1>
+                      {topicLabel} <span aria-live="polite">{t.papers(matches.length)}</span>
+                    </h1>
+                    <div className="list-actions">
+                      {!isEmpty(filters) && (
+                        <button type="button" className="text-button" onClick={reset}>
+                          {t.clearAll}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="icon-button"
+                        onClick={() => downloadCsv(matches)}
+                        disabled={!matches.length || !state.done}
+                        aria-label={t.saveCsv}
+                        title={t.saveCsv}
+                      >
+                        <Download size={17} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {share && <p className="list-note">{share}</p>}
+                  {gaps.length > 0 && <p className="list-note">{t.marksMissing(gaps.join(', '))}</p>}
+                  {!state.done && (
+                    <p className="list-note" role="status">
+                      {t.loadingPapers(state.loaded, state.total || '…')}
+                    </p>
+                  )}
+                  {state.failed > 0 && <p className="list-note">{t.listsFailed(state.failed)}</p>}
+                </div>
+
+                <Results
+                  papers={matches}
+                  tokens={tokens}
+                  selected={shown}
+                  done={state.done}
+                  filters={filters}
+                  summary={summary}
+                  onSelect={(paper) => setPaperKey(paper.key)}
+                  onShowOtherYears={() => update(() => ({ years: new Set() }))}
+                  onReset={reset}
+                />
+              </main>
+
+              <Reader paper={shown} wide={wide} activeTopic={filters.topic} onTopic={(topic) => setTopic(topic, wide)} onClose={() => setPaperKey(null)} />
+            </>
+          )}
+        </div>
       </div>
-    </div>
+    </TipLayer>
   );
 }
 
