@@ -27,6 +27,16 @@ export const CONFERENCES = [
     expectedMonth: 10,
   },
   {
+    id: 'colm',
+    name: 'COLM',
+    family: 'nlp',
+    source: 'virtual',
+    host: 'colm.cc',
+    // First held in 2024.
+    firstYear: 2024,
+    expectedMonth: 9,
+  },
+  {
     id: 'acl',
     name: 'ACL',
     family: 'nlp',

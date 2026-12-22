@@ -384,6 +384,7 @@ async function main() {
   const processFamily = async (conferences, orderedYears) => {
     for (const year of orderedYears) {
       for (const conf of conferences) {
+        if (year < (conf.firstYear ?? 0)) continue;
         const key = venueKey(conf, year);
         const cached = await readJson(`data/full/${key}.json`, null);
         const previous = previousStatuses.get(key);
@@ -418,7 +419,7 @@ async function main() {
 
   // The two source families finish in whatever order the network allows; everything written below
   // follows the registry order instead, so identical data always produces identical files.
-  const orderedKeys = CONFERENCES.flatMap((conf) => years.map((year) => venueKey(conf, year)));
+  const orderedKeys = CONFERENCES.flatMap((conf) => years.map((year) => venueKey(conf, year))).filter((key) => venues.has(key));
   for (const key of orderedKeys) {
     const venue = venues.get(key);
     const seen = new Set();
@@ -468,6 +469,7 @@ async function main() {
     for (const year of years) {
       const key = venueKey(conf, year);
       const venue = venues.get(key);
+      if (!venue) continue;
       const summary = { ...venue.status };
       if (venue.papers.length) {
         const file = `papers/${key}.json`;
