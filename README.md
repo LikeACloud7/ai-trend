@@ -5,9 +5,9 @@
 [![Data sources](https://img.shields.io/badge/sources-ACL%20Anthology%20%2B%20conference%20sites-0f766e)](#data-sources)
 [![Live demo](https://img.shields.io/badge/live-demo-2563eb)](https://likeacloud7.github.io/ai-trend/)
 
-An open dashboard and data pipeline for tracking AI research trends across major conference accepted-paper lists.
+Find accepted main-conference papers at ACL, EMNLP, NAACL, COLM, NeurIPS, ICLR and ICML by topic, year and presentation type (Oral, Spotlight), and see how research topics have shifted since 2024.
 
-AI Research Trend Atlas collects accepted papers from ACL, EMNLP, ICLR, ICML, NeurIPS, and NAACL from 2023 onward, classifies them into research-topic categories, and serves a searchable dashboard for exploring what the field is paying attention to.
+The collector gathers accepted papers from 2023 onward, sorts them into 12 fields and their topics, marks orals and spotlights, and serves everything as a static site with search and an abstract reader. The interface is available in Korean and English; topic names are in English in both.
 
 > This is an independent research utility. It is not affiliated with ACL Anthology, OpenReview, or any listed conference.
 
@@ -15,42 +15,54 @@ The collector checks every venue once a day and adds a conference's papers as so
 
 ## Live Demo
 
-Open the dashboard here:
-
 https://likeacloud7.github.io/ai-trend/
 
-The app is designed for quick answers to questions like:
-
-- Which topic categories dominate accepted papers this year?
-- How are LLMs, agents, multimodal models, safety, evaluation, and efficiency changing over time?
-- How do topic distributions differ across ACL, EMNLP, ICLR, ICML, NeurIPS, and NAACL?
-- Which papers sit behind each aggregate trend?
+The demo is built from a separate repository, so it can be behind this one.
 
 ## Current Snapshot
 
-The committed dataset currently contains:
-
 | Metric | Value |
 | --- | ---: |
-| Papers | 73,629 |
-| Conferences | 6 |
+| Main-conference papers | 63,046 |
+| Orals / spotlights | 3,086 / 3,530 |
+| Conferences | 7 |
 | Years | 2023-2026 |
-| Collected venue-years | 22 |
-| Dashboard data | `public/data/summary.json` plus one file per venue-year |
+| Collected venue-years | 25 |
 
 `data/run-summary.json` always holds the current numbers. A venue-year whose list is not published yet is recorded as `upcoming` or `not_published` in `data/source-status.json` instead of being fabricated.
 
 ## Features
 
-- **Accepted-paper collection** from ACL Anthology event pages and the official ICLR, ICML and NeurIPS conference sites.
+The site has two views that share the chosen venues and topic.
+
+### Paper finder
+
+- **Topic browsing**: 12 fields, each split into topics. A paper can carry up to three topics and is found under each of them.
+- **Venue, year and Oral / Spotlight filters** that combine freely. Every option shows how many papers it would give.
+- **Reader** next to the list with the abstract, all authors, keywords, and links to the paper page and PDF.
+- **Search** over titles, authors and keywords. `"quoted words"` must occur together.
+- **CSV export** of the current list.
+- **Keyboard**: `/` to search, up and down arrows to move through the list, `Esc` to close a panel.
+
+### Research trends
+
+Compares each year from 2024 with the latest one, for all venues or any selection of them.
+
+- **Topic map and ranking**: how common each topic is now, and which ones gained or lost the most share.
+- **Topic pairs** that increasingly appear in the same paper.
+- **Title words** on the rise and in decline, and a box to compare up to five words of your own.
+- **Language models**: which model names abstracts mention, and how much of each venue is about language models.
+- **Venue profiles**: the share of every field at every venue.
+- **Orals and spotlights**: topics picked more or less often than the average of their own conference.
+- **Authors per paper**, first year against last.
+- **Topic panel**: a chosen topic's share by year and venue, the topics it is studied with, and recent orals. Charts lead to the papers behind them, and nearly every chart can be read as a table.
+
+### Both views
+
+- **Korean and English**: the first visit follows the browser language, and the button in the top bar switches.
+- **Shareable URLs** that keep the view and every filter.
+- **Light and dark themes**, and a layout that works on a phone.
 - **Daily automatic pickup**: a new accepted list is collected within a day of being published, and nothing already collected is ever dropped by a failed run.
-- **Main / Findings split** for ACL-family venues where Findings volumes are available.
-- **Topic classification** using an explicit, editable keyword taxonomy.
-- **Corpus ledger**: a venue-by-year table that doubles as the filter for every chart.
-- **What moved**: topics gaining and losing share year over year, and the title wording that is rising or fading.
-- **Topic trends and venue profiles** as small multiples and a heatmap, each with a table view.
-- **Paper search** over titles, authors and keywords, with quoted phrases, shareable URLs and CSV export.
-- **Light and dark themes**, keyboard access, and a layout that works on a phone.
 
 ## Data Sources
 
@@ -59,9 +71,12 @@ The committed dataset currently contains:
 | ACL | ACL Anthology event pages | Main, Findings |
 | EMNLP | ACL Anthology event pages | Main, Findings |
 | NAACL | ACL Anthology event pages | Main, Findings |
+| COLM | colm.cc virtual conference site | Main conference |
 | ICLR | iclr.cc virtual conference site | Main conference |
 | ICML | icml.cc virtual conference site | Main conference |
 | NeurIPS | neurips.cc virtual conference site | Main conference |
+
+The site shows main-conference papers only. Findings papers are still collected and kept in `data/full`.
 
 ACL-family pages use event URLs such as:
 
@@ -69,7 +84,7 @@ ACL-family pages use event URLs such as:
 https://aclanthology.org/events/acl-2025/
 ```
 
-ICLR, ICML and NeurIPS use the accepted-paper list each conference publishes on its own site, then one page per paper for authors, abstract and topic area:
+COLM, ICLR, ICML and NeurIPS use the accepted-paper list each conference publishes on its own site, then one page per paper for authors, abstract and topic area:
 
 ```text
 https://neurips.cc/virtual/2026/papers.html
@@ -78,40 +93,61 @@ https://neurips.cc/virtual/2026/poster/<id>
 
 Notes on the conference-site source:
 
-- Until July 2026 these three venues were read from the OpenReview API. That API now answers automated clients with a bot challenge, which the collector does not try to get around. Records collected from OpenReview earlier are kept and matched against the official lists, so their links still point to OpenReview.
+- Until July 2026 ICLR, ICML and NeurIPS were read from the OpenReview API. That API now answers automated clients with a bot challenge, which the collector does not try to get around. Records collected from OpenReview earlier are kept and matched against the official lists, so their links still point to OpenReview.
 - Only the main conference track is counted. Datasets and benchmarks, position papers, journal-track and blog-post tracks are detected from each site's own track pages and left out.
 - Venue-years first collected from OpenReview (2023 to mid-2026) keep that list as the definition of the main track. An entry on the official list that is not in it is matched through the OpenReview link on its page: the same paper under its camera-ready title is merged, and a paper from a track the site does not list separately is set aside in `data/other-track-ids.json`.
 - The collector reads only pages that each site's `robots.txt` allows, identifies itself, spaces its requests, and reads a bounded number of paper pages per run. A newly published conference therefore fills in over a few runs: titles appear at once, abstracts follow.
 - ICLR 2023 used to include submissions that were not accepted. It is now limited to the 1,573 main-track papers on the official list.
 
+### Orals and spotlights
+
+| Venue-years | Where the marks come from |
+| --- | --- |
+| ICLR 2024-2025, ICML 2023-2025, NeurIPS 2023-2025 | The decision recorded on OpenReview |
+| ICLR 2023 | "top 5% paper" (shown as Oral) and "top 25% paper" (shown as Spotlight) on each paper's page |
+| COLM, ICLR, ICML and NeurIPS from 2026 | Oral and spotlight pages of the conference site |
+| COLM 2024-2025 | Spotlight badges in COLM's accepted-paper archive |
+| ACL 2025-2026, EMNLP 2023 and 2026, NAACL 2025 | The public programme spreadsheet linked from the conference site |
+
+ACL 2023, ACL 2024, EMNLP 2024, EMNLP 2025 and NAACL 2024 have no list the collector can read, so their papers carry no mark. The site says so when a presentation filter is on. ACL-family conferences do not name spotlights.
+
+Listed titles are matched to collected papers by title. A listed title without a match (a journal or datasets-track paper, or one renamed since) is skipped. The marks are stored in `data/presentations.json` by paper id, and a source that fails or shrinks never removes them.
+
 ## Topic Taxonomy
 
-Papers are assigned one primary category and may also carry secondary categories. The taxonomy lives in [`scripts/taxonomy.mjs`](scripts/taxonomy.mjs), so it can be reviewed, edited, and versioned like code.
+The taxonomy lives in [`scripts/taxonomy.mjs`](scripts/taxonomy.mjs), so it can be reviewed, edited, and versioned like code.
 
-Current categories include:
-
-| Category | Examples of signals |
+| Field | Topics |
 | --- | --- |
-| LLMs & Foundation Models | language models, instruction tuning, scaling, LoRA |
-| Agents & Tool Use | tool use, autonomous agents, workflows, multi-agent systems |
-| Retrieval & Knowledge | RAG, retrieval, knowledge graphs, search, reranking |
-| Multimodal & Vision-Language | VLMs, image-text, video-language, VQA |
-| Reasoning & Planning | chain-of-thought, math reasoning, planning, code generation |
-| Evaluation & Benchmarks | benchmarks, metrics, leaderboards, robustness |
-| Alignment, Safety & Trust | hallucination, bias, privacy, jailbreaks, RLHF |
-| Efficient AI & Systems | quantization, distillation, serving, latency, edge |
-| Generative Models | diffusion, GANs, video generation, audio generation |
-| RL, Robotics & Control | reinforcement learning, robotics, policies, control |
-| Core NLP Tasks | translation, summarization, parsing, dialogue, NLI |
-| Multilingual & Low-Resource | cross-lingual, dialects, typology, low-resource languages |
-| Speech & Audio | ASR, TTS, speech translation, music, acoustic modeling |
-| Data, Annotation & Synthetic Data | data curation, weak supervision, active learning |
-| Interpretability & Analysis | probing, attribution, mechanistic interpretability |
-| Optimization & Theory | convergence, learning theory, Bayesian methods |
-| Domain AI & Science | medicine, biology, chemistry, climate, education |
-| Other / General Methods | fallback when no stronger category matches |
+| Language Models | Pretraining & Scaling, Architectures & Attention, Fine-tuning & Merging, RLHF & Preference Learning, Prompting & In-context Learning, Long Context & Memory, Diffusion Language Models |
+| Reasoning & Agents | LLM Reasoning, Math & Theorem Proving, Code & Software, LLM Agents & Tool Use, Web & GUI Agents, Multi-agent Systems |
+| Retrieval & Knowledge | RAG, Search & Ranking, Recommendation, Knowledge Graphs & Editing, Question Answering |
+| Safety & Interpretability | Safety & Jailbreaks, Hallucination & Factuality, Bias & Fairness, Privacy & Unlearning, Interpretability, Uncertainty & Calibration, Robustness & Generalization |
+| Evaluation & Data | Benchmarks, LLM-as-a-Judge & Metrics, Data Curation & Synthesis |
+| NLP | Multilingual & Translation, Summarization & Generation, Dialogue & Personalization, Information Extraction & Parsing, Sentiment & Social Science, Linguistics & Cognition |
+| Multimodal & Speech | Vision-Language Models, Video Understanding, Speech & Audio |
+| Vision & Generation | Diffusion & Flow Models, Image & Video Generation, 3D & Rendering, Recognition & Segmentation, Representation Learning |
+| RL & Robotics | Reinforcement Learning, Robotics & Embodied AI, Autonomous Driving, Bandits & Game Theory |
+| Efficiency & Systems | Quantization & Compression, Fast Inference & Serving, Training Systems & Hardware |
+| Theory & Methods | Optimization, Learning Theory, Probabilistic & Bayesian, Causal Inference, Graph Learning, Time Series & Tabular |
+| Science & Applications | Biology & Chemistry, Medicine & Health, Physics, Climate & PDEs, Neuroscience & Brain, Law, Finance & Education |
 
-The classifier is intentionally transparent. It is useful for trend exploration, not as a definitive scientific taxonomy.
+Papers that match no phrase are listed under Other. The classifier matches phrases in the title, keywords and abstract. It is made for browsing, not as a definitive scientific taxonomy.
+
+After editing the taxonomy, rebuild the dataset without touching the network:
+
+```bash
+ONLY=none npm run data:update
+```
+
+## How Trends Are Counted
+
+- Shares are papers on a topic divided by all main-conference papers of that year. A paper can count for up to three topics, so shares add up to more than 100%.
+- A venue is compared only if it was held in both the first and the last year. NAACL has no 2026 edition, so it is left out unless it is the only venue chosen, in which case 2024 is compared with 2025.
+- A year joins the comparison once at least four venues have published their lists.
+- A topic is called rising or falling only when the change is unlikely to be chance (two-proportion z of 2.58 or more) and counting only each paper's main topic points the same way. Papers match slightly more topics every year, which alone would make many shares creep up.
+- Oral and spotlight rates are compared within the same conference and year, using only editions with a known list.
+- Model names and language-model papers are counted from titles and abstracts, not full text.
 
 ## Quick Start
 
@@ -144,10 +180,10 @@ npm run preview
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Start the local Vite app |
-| `npm run build` | Build the production dashboard |
-| `npm run preview` | Preview the built dashboard |
-| `npm run data:update` | Check the sources, classify papers, and write the JSON outputs |
+| `npm run dev` | Prepare the abstract files and trend counts, and start the local Vite app |
+| `npm run build` | Prepare the abstract files and trend counts, and build the production site |
+| `npm run preview` | Preview the built site |
+| `npm run data:update` | Check the sources, sort papers into topics, and write the JSON outputs |
 | `npm run data:verify` | Validate the generated dataset and guard against lost venue-years |
 
 `npm run data:update` is incremental. It re-checks the venue-years that can still change (the current year, last year until March, and anything that failed last time) and leaves the rest alone. Options are environment variables:
@@ -174,9 +210,12 @@ ONLY=neurips-2026 DETAIL_BUDGET=10000 npm run data:update
 | `data/source-status.json` | Collection status for each venue-year |
 | `data/collection-log.json` | When each venue-year was first collected and last changed |
 | `data/other-track-ids.json` | Official-list entries identified as position, journal or other non-main papers |
+| `data/presentations.json` | Oral and spotlight papers by id, with the page they came from |
 | `data/run-summary.json` | Totals, the latest changes, and anything that needs attention |
-| `public/data/summary.json` | Everything the charts need: counts per venue, year, track and topic |
-| `public/data/papers/<venue>-<year>.json` | Compact paper rows, loaded by the browser after the first paint |
+| `public/data/summary.json` | Venues, years, fields, topics and the list of files to load |
+| `public/data/papers/<venue>-<year>.json` | Compact rows of the main-conference papers |
+| `public/data/abstracts/` | Abstracts in small files, loaded when a paper is opened. Generated by `data:update`, `dev` and `build`, not committed. |
+| `public/data/trends.json` | Counts behind the trends view. Generated the same way, not committed. |
 
 Status values: `ok`, `partial` (list collected, some abstracts still to fetch), `stale` (the last refresh failed, cached papers kept), `upcoming` (not published yet), `not_published` (no proceedings for that year), `error`.
 
@@ -191,25 +230,34 @@ The outputs are deterministic. A run that finds nothing new changes no file.
 |   |-- full/                 # Full records per venue-year
 |   |-- collection-log.json
 |   |-- other-track-ids.json
+|   |-- presentations.json    # Orals and spotlights
 |   |-- run-summary.json
 |   `-- source-status.json
 |-- public/data/
-|   |-- summary.json          # Aggregates for the charts
+|   |-- summary.json          # Venues, topics and file list
 |   `-- papers/               # Compact rows per venue-year
 |-- scripts/
 |   |-- conferences.mjs       # The venues and where to find them
-|   |-- sources/              # ACL Anthology and conference-site collectors
-|   |-- lib/                  # HTTP client, text helpers, aggregation
+|   |-- sources/              # ACL Anthology, conference-site and presentation collectors
+|   |-- lib/                  # HTTP client, text helpers, browser row format, trend counts
 |   |-- taxonomy.mjs          # Topic taxonomy and classifier
 |   |-- update-data.mjs       # Incremental collection and dataset builder
+|   |-- build-site-data.mjs   # Abstract files for the reader and counts for the trends view
 |   |-- verify-data.mjs       # Dataset integrity checks
 |   `-- report-run.mjs        # Commit message and run report for the workflow
 |-- src/
-|   |-- App.jsx               # Dashboard shell and filters
-|   |-- analytics.js          # Shares, trends and movers computed in the browser
-|   |-- data.js               # Data loading and URL state
-|   |-- components/           # Ledger, charts, paper list
-|   `-- styles.css
+|   |-- App.jsx               # Page layout, venue strip and filters
+|   |-- data.js               # Data loading
+|   |-- filters.js            # Filtering, counts, sorting and URL state
+|   |-- trends.js             # Shares, changes and rankings for the trends view
+|   |-- words.js              # How title words are split
+|   |-- format.js             # Number formats and CSV export
+|   |-- language.jsx          # Language switch
+|   |-- text/                 # Every interface text, in ko.js and en.js with the same keys
+|   |-- components/           # Topic rail, paper list, reader
+|   |   `-- trends/           # Trends page, charts and topic panel
+|   |-- styles.css
+|   `-- trends.css
 `-- vite.config.js
 ```
 
@@ -220,7 +268,7 @@ The outputs are deterministic. A run that finds nothing new changes no file.
 1. `npm run data:update` checks the sources. Mondays use `REFRESH=full` to catch withdrawals and late corrections.
 2. `npm run data:verify` checks the outputs and fails the run if a venue-year that was already collected has vanished or collapsed.
 3. Changed data is committed with a message such as `data: add NeurIPS 2026 (7,911 papers)`. A run with nothing new commits nothing.
-4. `npm run build` confirms the dashboard still builds with the new data.
+4. `npm run build` confirms the site still builds with the new data.
 5. A source that has been failing for a week turns the run red, so GitHub notifies the repository owner. Collected papers are kept in the meantime.
 
 Adding a venue is one entry in `scripts/conferences.mjs`. Next year's lists need no change: the year range ends at the current year.
@@ -231,8 +279,8 @@ This project optimizes for transparent trend analysis, not perfect bibliographic
 
 - Always follow each paper's source URL for canonical metadata.
 - Some future conference-year pages may be missing because accepted lists have not been published yet.
-- ICLR, ICML and NeurIPS counts cover the main conference track only.
-- A paper marked as awaiting details has a title but no abstract yet, so its topic may change once the abstract arrives.
+- Every count covers the main conference track only.
+- A newly listed paper can have a title but no abstract yet, so its topics may change once the abstract arrives.
 - Topic classification is keyword-based and intentionally inspectable.
 - Counts can change when conferences update their proceedings or accepted lists.
 
@@ -245,7 +293,7 @@ Contributions are welcome, especially:
 - better topic taxonomy keywords,
 - new conference collectors,
 - source parsing fixes,
-- dashboard UX improvements,
+- interface improvements,
 - validation checks,
 - documentation and examples.
 
@@ -263,15 +311,14 @@ For taxonomy changes, include a short note explaining what changed and why.
 ## Roadmap
 
 - Add more conferences and workshops.
-- Add per-conference topic trend pages.
+- Add oral lists for the ACL-family years that only publish a PDF programme.
 - Add Parquet exports.
-- Add topic co-occurrence views.
 - Add manual review tooling for taxonomy calibration.
 - Add stable citation metadata for dataset releases.
 
 ## Citation
 
-If this project helps your work, please cite the repository and link to the live dashboard:
+If this project helps your work, please cite the repository and link to the live site:
 
 ```bibtex
 @software{ai_research_trend_atlas,
