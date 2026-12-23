@@ -290,10 +290,10 @@
     "source": "Conference site",
     "url": "https://iclr.cc/virtual/2026/papers.html",
     "status": "ok",
-    "papers": 5344,
+    "papers": 5343,
     "listed": 5468,
     "excludedTracks": {
-      "blog": 58,
+      "blog": 59,
       "journal": 57,
       "other": 9
     }
@@ -344,12 +344,12 @@
     "source": "Conference site",
     "url": "https://icml.cc/virtual/2026/papers.html",
     "status": "ok",
-    "papers": 6336,
+    "papers": 6335,
     "listed": 6628,
     "excludedTracks": {
       "position": 214,
       "journal": 74,
-      "other": 4
+      "other": 5
     }
   }
 ]

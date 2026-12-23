@@ -56,8 +56,8 @@
   },
   "iclr-2026": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-22",
-    "papers": 5344
+    "lastChangedAt": "2026-12-23",
+    "papers": 5343
   },
   "icml-2023": {
     "firstCollectedAt": "2026-05-14",
@@ -76,8 +76,8 @@
   },
   "icml-2026": {
     "firstCollectedAt": "2026-06-29",
-    "lastChangedAt": "2026-12-22",
-    "papers": 6336
+    "lastChangedAt": "2026-12-23",
+    "papers": 6335
   },
   "naacl-2024": {
     "firstCollectedAt": "2026-05-14",
