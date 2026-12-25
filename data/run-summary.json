@@ -1,9 +1,24 @@
 {
-  "generatedAt": "2026-12-24T12:32:27.422Z",
-  "totalPapers": 63044,
+  "generatedAt": "2026-12-25T12:18:12.729Z",
+  "totalPapers": 63042,
   "yearStart": 2023,
   "yearEnd": 2026,
-  "changes": [],
+  "changes": [
+    {
+      "venue": "iclr-2026",
+      "name": "ICLR 2026",
+      "type": "updated",
+      "before": 5343,
+      "after": 5342
+    },
+    {
+      "venue": "icml-2026",
+      "name": "ICML 2026",
+      "type": "updated",
+      "before": 6335,
+      "after": 6334
+    }
+  ],
   "fullDataShards": [
     "data/full/acl-2023.json",
     "data/full/acl-2024.json",
@@ -305,10 +320,10 @@
       "source": "Conference site",
       "url": "https://iclr.cc/virtual/2026/papers.html",
       "status": "ok",
-      "papers": 5343,
+      "papers": 5342,
       "listed": 5468,
       "excludedTracks": {
-        "blog": 58,
+        "blog": 59,
         "journal": 57,
         "other": 10
       }
@@ -359,10 +374,10 @@
       "source": "Conference site",
       "url": "https://icml.cc/virtual/2026/papers.html",
       "status": "ok",
-      "papers": 6335,
+      "papers": 6334,
       "listed": 6628,
       "excludedTracks": {
-        "position": 213,
+        "position": 214,
         "journal": 74,
         "other": 6
       }
