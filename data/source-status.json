@@ -233,7 +233,7 @@
     "year": 2026,
     "source": "Conference site",
     "url": "https://neurips.cc/virtual/2026/papers.html",
-    "status": "stale",
+    "status": "ok",
     "papers": 7910,
     "listed": 9140,
     "excludedTracks": {
@@ -241,9 +241,7 @@
       "position": 137,
       "journal": 87,
       "special": 36
-    },
-    "note": "the datasets track listing looks incomplete (189 papers, was 970)",
-    "staleSince": "2026-12-26"
+    }
   },
   {
     "conference": "iclr",
@@ -292,10 +290,10 @@
     "source": "Conference site",
     "url": "https://iclr.cc/virtual/2026/papers.html",
     "status": "ok",
-    "papers": 5342,
+    "papers": 5341,
     "listed": 5468,
     "excludedTracks": {
-      "blog": 58,
+      "blog": 59,
       "journal": 57,
       "other": 11
     }
@@ -349,9 +347,9 @@
     "papers": 6333,
     "listed": 6628,
     "excludedTracks": {
-      "position": 214,
+      "position": 213,
       "journal": 74,
-      "other": 7
+      "other": 8
     }
   }
 ]

@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-26T11:44:05.983Z",
-  "totalPapers": 63041,
+  "generatedAt": "2026-12-27T11:50:59.960Z",
+  "totalPapers": 63040,
   "yearStart": 2023,
   "yearEnd": 2026,
   "changes": [
     {
-      "venue": "icml-2026",
-      "name": "ICML 2026",
+      "venue": "iclr-2026",
+      "name": "ICLR 2026",
       "type": "updated",
-      "before": 6334,
-      "after": 6333
+      "before": 5342,
+      "after": 5341
     }
   ],
   "fullDataShards": [
@@ -251,6 +251,22 @@
       }
     },
     {
+      "conference": "neurips",
+      "conferenceName": "NeurIPS",
+      "year": 2026,
+      "source": "Conference site",
+      "url": "https://neurips.cc/virtual/2026/papers.html",
+      "status": "ok",
+      "papers": 7910,
+      "listed": 9140,
+      "excludedTracks": {
+        "datasets": 970,
+        "position": 137,
+        "journal": 87,
+        "special": 36
+      }
+    },
+    {
       "conference": "iclr",
       "conferenceName": "ICLR",
       "year": 2023,
@@ -297,10 +313,10 @@
       "source": "Conference site",
       "url": "https://iclr.cc/virtual/2026/papers.html",
       "status": "ok",
-      "papers": 5342,
+      "papers": 5341,
       "listed": 5468,
       "excludedTracks": {
-        "blog": 58,
+        "blog": 59,
         "journal": 57,
         "other": 11
       }
@@ -354,32 +370,13 @@
       "papers": 6333,
       "listed": 6628,
       "excludedTracks": {
-        "position": 214,
+        "position": 213,
         "journal": 74,
-        "other": 7
+        "other": 8
       }
     }
   ],
-  "needsAttention": [
-    {
-      "conference": "neurips",
-      "conferenceName": "NeurIPS",
-      "year": 2026,
-      "source": "Conference site",
-      "url": "https://neurips.cc/virtual/2026/papers.html",
-      "status": "stale",
-      "papers": 7910,
-      "listed": 9140,
-      "excludedTracks": {
-        "datasets": 970,
-        "position": 137,
-        "journal": 87,
-        "special": 36
-      },
-      "note": "the datasets track listing looks incomplete (189 papers, was 970)",
-      "staleSince": "2026-12-26"
-    }
-  ],
+  "needsAttention": [],
   "notAvailable": [
     {
       "conference": "naacl",
