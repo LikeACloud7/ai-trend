@@ -1,12 +1,12 @@
 {
   "acl-2023": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-22",
+    "lastChangedAt": "2026-12-28",
     "papers": 1976
   },
   "acl-2024": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-22",
+    "lastChangedAt": "2026-12-28",
     "papers": 1915
   },
   "acl-2025": {
@@ -16,17 +16,17 @@
   },
   "acl-2026": {
     "firstCollectedAt": "2026-06-29",
-    "lastChangedAt": "2026-12-22",
+    "lastChangedAt": "2026-12-28",
     "papers": 4459
   },
   "emnlp-2023": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-22",
+    "lastChangedAt": "2026-12-28",
     "papers": 2106
   },
   "emnlp-2024": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2026-12-22",
+    "lastChangedAt": "2026-12-28",
     "papers": 2271
   },
   "emnlp-2025": {
@@ -36,7 +36,7 @@
   },
   "emnlp-2026": {
     "firstCollectedAt": "2026-10-26",
-    "lastChangedAt": "2026-12-22",
+    "lastChangedAt": "2026-12-28",
     "papers": 5182
   },
   "iclr-2023": {
@@ -76,8 +76,8 @@
   },
   "icml-2026": {
     "firstCollectedAt": "2026-06-29",
-    "lastChangedAt": "2026-12-26",
-    "papers": 6333
+    "lastChangedAt": "2026-12-28",
+    "papers": 6332
   },
   "naacl-2024": {
     "firstCollectedAt": "2026-05-14",

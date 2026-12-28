@@ -48569,38 +48569,6 @@
     "virtualId": 60750
   },
   {
-    "id": "luykjYIvEs",
-    "title": "EAPO: Enhancing Policy Optimization with On-Demand Expert Assistance",
-    "authors": [
-      "Siyao Song",
-      "Cong Ma",
-      "Zhihao Cheng",
-      "Shiye Lei",
-      "Minghao Li",
-      "Ying Zeng",
-      "Huaixiao Tou",
-      "Kai Jia"
-    ],
-    "abstract": "Large language models (LLMs) have recently advanced in reasoning when optimized with reinforcement learning (RL) under verifiable rewards. Existing methods primarily rely on outcome-based supervision to strengthen internal LLM reasoning, often leading to inefficient exploration and sparse rewards. To mitigate this issue, we propose Expert-Assisted Policy Optimization (EAPO), a novel RL framework that enhances exploration by incorporating multi-turn interactions with external experts during training. Unlike prior methods, where policies reason in isolation, EAPO incentivizes the policy to adaptively determine when and how to consult experts, yielding richer reward signals and more reliable reasoning trajectories. External assistance ultimately internalizes expert knowledge into the policy model, amplifying the model’s inherent reasoning capabilities. During evaluation, the policy model has been well-optimized to solve questions independently, producing improved reasoning paths and more accurate solutions. On AIME 2024/2025 and AIMO 2025, EAPO consistently outperforms expert-assisted, expert-distilled, and RL baselines, averaging a 5-point gain over self-exploration RL, and also generalizes to non-math benchmarks, including HumanEval, HLE, GPQA, MMLU, EvalPlus, HotpotQA, and SimpleQA.",
-    "year": 2026,
-    "conference": "icml",
-    "conferenceName": "ICML",
-    "track": "main",
-    "subtype": "accepted",
-    "source": "OpenReview",
-    "sourceApi": "OpenReview API2",
-    "sourceVenueId": "ICML.cc/2026/Conference",
-    "url": "https://openreview.net/forum?id=luykjYIvEs",
-    "keywords": [
-      "Large Language Model",
-      "Reinforcement Learning",
-      "Policy Optimization",
-      "Multi-Agent Collaboration"
-    ],
-    "ordinal": 4338,
-    "virtualId": 61893
-  },
-  {
     "id": "uSJv2fwhCQ",
     "title": "EARL: Towards a Unified Analysis-Guided Reinforcement Learning Framework for Egocentric Interaction Reasoning and Pixel Grounding",
     "authors": [
