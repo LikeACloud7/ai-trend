@@ -1,57 +1,22 @@
 {
-  "generatedAt": "2026-12-28T14:25:43.165Z",
-  "totalPapers": 63039,
+  "generatedAt": "2026-12-29T13:36:40.446Z",
+  "totalPapers": 63037,
   "yearStart": 2023,
   "yearEnd": 2026,
   "changes": [
     {
-      "venue": "acl-2023",
-      "name": "ACL 2023",
-      "type": "refreshed",
-      "before": 1976,
-      "after": 1976
-    },
-    {
-      "venue": "acl-2024",
-      "name": "ACL 2024",
-      "type": "refreshed",
-      "before": 1915,
-      "after": 1915
-    },
-    {
-      "venue": "acl-2026",
-      "name": "ACL 2026",
-      "type": "refreshed",
-      "before": 4459,
-      "after": 4459
-    },
-    {
-      "venue": "emnlp-2023",
-      "name": "EMNLP 2023",
-      "type": "refreshed",
-      "before": 2106,
-      "after": 2106
-    },
-    {
-      "venue": "emnlp-2024",
-      "name": "EMNLP 2024",
-      "type": "refreshed",
-      "before": 2271,
-      "after": 2271
-    },
-    {
-      "venue": "emnlp-2026",
-      "name": "EMNLP 2026",
-      "type": "refreshed",
-      "before": 5182,
-      "after": 5182
+      "venue": "iclr-2026",
+      "name": "ICLR 2026",
+      "type": "updated",
+      "before": 5341,
+      "after": 5340
     },
     {
       "venue": "icml-2026",
       "name": "ICML 2026",
       "type": "updated",
-      "before": 6333,
-      "after": 6332
+      "before": 6332,
+      "after": 6331
     }
   ],
   "fullDataShards": [
@@ -294,6 +259,22 @@
       }
     },
     {
+      "conference": "neurips",
+      "conferenceName": "NeurIPS",
+      "year": 2026,
+      "source": "Conference site",
+      "url": "https://neurips.cc/virtual/2026/papers.html",
+      "status": "ok",
+      "papers": 7910,
+      "listed": 9140,
+      "excludedTracks": {
+        "datasets": 970,
+        "position": 137,
+        "journal": 87,
+        "special": 36
+      }
+    },
+    {
       "conference": "iclr",
       "conferenceName": "ICLR",
       "year": 2023,
@@ -340,10 +321,10 @@
       "source": "Conference site",
       "url": "https://iclr.cc/virtual/2026/papers.html",
       "status": "ok",
-      "papers": 5341,
+      "papers": 5340,
       "listed": 5468,
       "excludedTracks": {
-        "blog": 58,
+        "blog": 59,
         "journal": 57,
         "other": 12
       }
@@ -394,35 +375,16 @@
       "source": "Conference site",
       "url": "https://icml.cc/virtual/2026/papers.html",
       "status": "ok",
-      "papers": 6332,
+      "papers": 6331,
       "listed": 6628,
       "excludedTracks": {
         "position": 214,
         "journal": 74,
-        "other": 8
+        "other": 9
       }
     }
   ],
-  "needsAttention": [
-    {
-      "conference": "neurips",
-      "conferenceName": "NeurIPS",
-      "year": 2026,
-      "source": "Conference site",
-      "url": "https://neurips.cc/virtual/2026/papers.html",
-      "status": "stale",
-      "papers": 7910,
-      "listed": 9140,
-      "excludedTracks": {
-        "datasets": 970,
-        "position": 137,
-        "journal": 87,
-        "special": 36
-      },
-      "note": "the datasets track listing looks incomplete (337 papers, was 970)",
-      "staleSince": "2026-12-28"
-    }
-  ],
+  "needsAttention": [],
   "notAvailable": [
     {
       "conference": "naacl",

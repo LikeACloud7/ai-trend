@@ -47657,44 +47657,6 @@
     "virtualId": 10010559
   },
   {
-    "id": "k6nTUFoqeT",
-    "title": "FASTer: Toward Powerful and Efficient Autoregressive Vision–Language–Action Models with Learnable Action Tokenizer and Block-wise Decoding",
-    "authors": [
-      "Yicheng Liu",
-      "Shiduo Zhang",
-      "Zibin Dong",
-      "Baijun Ye",
-      "Tianyuan Yuan",
-      "Xiaopeng Yu",
-      "Linqi Yin",
-      "Chenhao Lu",
-      "Junhao Shi",
-      "Luca Jiang-Tao Yu",
-      "Liangtao Zheng",
-      "Jingjing Gong",
-      "Tao Jiang",
-      "Xipeng Qiu",
-      "Hang Zhao"
-    ],
-    "abstract": "Autoregressive vision-language-action (VLA) models have recently demonstrated strong capabilities in robotic manipulation. However, their core process of action tokenization often involves a trade-off between reconstruction fidelity and inference efficiency. We introduce \\textbf{FASTer}, a unified framework for efficient and generalizable robot learning that integrates a learnable tokenizer with an autoregressive policy built upon it. FASTerVQ encodes action chunks as single-channel images, capturing global spatio-temporal dependencies while maintaining a high compression ratio. FASTerVLA builds on this tokenizer with block-wise autoregressive decoding and a lightweight action expert, achieving both faster inference and higher task performance. Extensive experiments across simulated and real-world benchmarks show that FASTerVQ delivers superior reconstruction quality, high token utilization, and strong cross-task and cross-embodiment generalization, while FASTerVLA further improves overall capability, surpassing previous state-of-the-art VLA models in both inference speed and task performance.",
-    "year": 2026,
-    "conference": "iclr",
-    "conferenceName": "ICLR",
-    "track": "main",
-    "subtype": "poster",
-    "source": "OpenReview",
-    "sourceApi": "OpenReview API2",
-    "sourceVenueId": "ICLR.cc/2026/Conference",
-    "url": "https://openreview.net/forum?id=k6nTUFoqeT",
-    "keywords": [
-      "VLA",
-      "embodied AI",
-      "robotics"
-    ],
-    "ordinal": 5239,
-    "virtualId": 10007824
-  },
-  {
     "id": "voMeZVAkKL",
     "title": "FAST‑DIPS: Adjoint‑Free Analytic Steps and Hard‑Constrained Likelihood Correction for Diffusion‑Prior Inverse Problems",
     "authors": [
