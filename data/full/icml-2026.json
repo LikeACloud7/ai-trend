@@ -79057,32 +79057,6 @@
     "virtualId": 63449
   },
   {
-    "id": "wwqrH4mwGq",
-    "title": "Improved Distribution Estimation in $\\ell_\\infty$",
-    "authors": [
-      "Doron Cohen",
-      "Aryeh Kontorovich",
-      "Yonatan Livshitz"
-    ],
-    "abstract": "We present improved bounds for estimating discrete probability distributions under the $\\ell_{\\infty}$ norm. These include minimax bounds in expectation and high-probability tail bounds. We resolve some of the open questions posed in Kontorovich and Painsky (JMLR, 2025) --- including a fully empirical version of the tightest risk bound they presented and identifying the form of the worst-case extremal distribution. Encouraging empirical results are reported as well.",
-    "year": 2026,
-    "conference": "icml",
-    "conferenceName": "ICML",
-    "track": "main",
-    "subtype": "accepted",
-    "source": "OpenReview",
-    "sourceApi": "OpenReview API2",
-    "sourceVenueId": "ICML.cc/2026/Conference",
-    "url": "https://openreview.net/forum?id=wwqrH4mwGq",
-    "keywords": [
-      "distribution estimation",
-      "minimax",
-      "sup norm"
-    ],
-    "ordinal": 3749,
-    "virtualId": 60752
-  },
-  {
     "id": "tBS3uBG6Pv",
     "title": "Improved Dynamic Algorithm for Non-monotone Submodular Maximization under Cardinality Constraint",
     "authors": [
