@@ -345,12 +345,12 @@
     "source": "Conference site",
     "url": "https://icml.cc/virtual/2026/papers.html",
     "status": "ok",
-    "papers": 6330,
+    "papers": 6329,
     "listed": 6628,
     "excludedTracks": {
       "position": 214,
       "journal": 74,
-      "other": 10
+      "other": 11
     }
   }
 ]

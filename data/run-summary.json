@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-30T12:54:00.166Z",
-  "totalPapers": 63036,
+  "generatedAt": "2026-12-31T13:11:49.087Z",
+  "totalPapers": 63035,
   "yearStart": 2023,
   "yearEnd": 2026,
   "changes": [
@@ -8,8 +8,8 @@
       "venue": "icml-2026",
       "name": "ICML 2026",
       "type": "updated",
-      "before": 6331,
-      "after": 6330
+      "before": 6330,
+      "after": 6329
     }
   ],
   "fullDataShards": [
@@ -368,12 +368,12 @@
       "source": "Conference site",
       "url": "https://icml.cc/virtual/2026/papers.html",
       "status": "ok",
-      "papers": 6330,
+      "papers": 6329,
       "listed": 6628,
       "excludedTracks": {
         "position": 214,
         "journal": 74,
-        "other": 10
+        "other": 11
       }
     }
   ],
