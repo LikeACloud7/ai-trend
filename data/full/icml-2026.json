@@ -94915,35 +94915,6 @@
     "virtualId": 63239
   },
   {
-    "id": "xTkYT79CRB",
-    "title": "Logit-Attention Divergence: Mitigating Position Bias in Multi-Image Retrieval via Attention-Guided Calibration",
-    "authors": [
-      "Mingtao Xian",
-      "Yifeng Yang",
-      "Qinying Gu",
-      "Xinbing Wang",
-      "Nanyang Ye"
-    ],
-    "abstract": "Multimodal Large Language Models (MLLMs) have shown strong performance in multi-image cross-modal retrieval, yet suffer from severe position bias, where predictions are dominated by input order rather than semantic relevance. Through empirical analysis, we identify a phenomenon termed Logit-Attention Divergence, in which output logits are heavily biased while internal attention maps remain well-aligned with relevant visual evidence. This observation reveals a fundamental limitation of existing logit-level calibration methods such as PriDe. Based on this insight, we propose a training-free, attention-guided debiasing framework that leverages intrinsic attention signals for instance-level correction at inference time, requiring only a minimal calibration set with negligible computational overhead. Experiments on MS-COCO-based benchmarks show that our method substantially improves permutation invariance and achieves state-of-the-art performance, enhancing accuracy by over 40\\% compared to baselines. Code is available at https://github.com/brightXian/LAD.",
-    "year": 2026,
-    "conference": "icml",
-    "conferenceName": "ICML",
-    "track": "main",
-    "subtype": "accepted",
-    "source": "OpenReview",
-    "sourceApi": "OpenReview API2",
-    "sourceVenueId": "ICML.cc/2026/Conference",
-    "url": "https://openreview.net/forum?id=xTkYT79CRB",
-    "keywords": [
-      "Large Vision-Language Models",
-      "Position Bias",
-      "Attention Mechanisms",
-      "Training-free Debiasing"
-    ],
-    "ordinal": 3937,
-    "virtualId": 60695
-  },
-  {
     "id": "ZipucsUgc6",
     "title": "Long Grounded Thoughts: Synthesizing Visual Problems and Reasoning Chains at Scale",
     "authors": [

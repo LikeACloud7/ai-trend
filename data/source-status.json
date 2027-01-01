@@ -56,6 +56,15 @@
     ]
   },
   {
+    "conference": "acl",
+    "conferenceName": "ACL",
+    "year": 2027,
+    "source": "ACL Anthology",
+    "url": "https://aclanthology.org/events/acl-2027/",
+    "status": "upcoming",
+    "papers": 0
+  },
+  {
     "conference": "emnlp",
     "conferenceName": "EMNLP",
     "year": 2023,
@@ -108,6 +117,15 @@
     ]
   },
   {
+    "conference": "emnlp",
+    "conferenceName": "EMNLP",
+    "year": 2027,
+    "source": "ACL Anthology",
+    "url": "https://aclanthology.org/events/emnlp-2027/",
+    "status": "upcoming",
+    "papers": 0
+  },
+  {
     "conference": "naacl",
     "conferenceName": "NAACL",
     "year": 2023,
@@ -154,6 +172,15 @@
     "papers": 0
   },
   {
+    "conference": "naacl",
+    "conferenceName": "NAACL",
+    "year": 2027,
+    "source": "ACL Anthology",
+    "url": "https://aclanthology.org/events/naacl-2027/",
+    "status": "upcoming",
+    "papers": 0
+  },
+  {
     "conference": "colm",
     "conferenceName": "COLM",
     "year": 2024,
@@ -182,6 +209,15 @@
     "status": "ok",
     "papers": 856,
     "listed": 856
+  },
+  {
+    "conference": "colm",
+    "conferenceName": "COLM",
+    "year": 2027,
+    "source": "Conference site",
+    "url": "https://colm.cc/virtual/2027/papers.html",
+    "status": "upcoming",
+    "papers": 0
   },
   {
     "conference": "neurips",
@@ -245,6 +281,15 @@
     }
   },
   {
+    "conference": "neurips",
+    "conferenceName": "NeurIPS",
+    "year": 2027,
+    "source": "Conference site",
+    "url": "https://neurips.cc/virtual/2027/papers.html",
+    "status": "upcoming",
+    "papers": 0
+  },
+  {
     "conference": "iclr",
     "conferenceName": "ICLR",
     "year": 2023,
@@ -291,13 +336,24 @@
     "source": "Conference site",
     "url": "https://iclr.cc/virtual/2026/papers.html",
     "status": "ok",
-    "papers": 5340,
+    "papers": 5339,
     "listed": 5468,
     "excludedTracks": {
-      "blog": 58,
+      "blog": 59,
       "journal": 57,
       "other": 13
     }
+  },
+  {
+    "conference": "iclr",
+    "conferenceName": "ICLR",
+    "year": 2027,
+    "source": "Conference site",
+    "url": "https://iclr.cc/virtual/2027/papers.html",
+    "status": "error",
+    "papers": 0,
+    "note": "list page is not a conference page",
+    "errorSince": "2027-01-01"
   },
   {
     "conference": "icml",
@@ -345,12 +401,21 @@
     "source": "Conference site",
     "url": "https://icml.cc/virtual/2026/papers.html",
     "status": "ok",
-    "papers": 6329,
+    "papers": 6328,
     "listed": 6628,
     "excludedTracks": {
       "position": 214,
       "journal": 74,
-      "other": 11
+      "other": 12
     }
+  },
+  {
+    "conference": "icml",
+    "conferenceName": "ICML",
+    "year": 2027,
+    "source": "Conference site",
+    "url": "https://icml.cc/virtual/2027/papers.html",
+    "status": "upcoming",
+    "papers": 0
   }
 ]
