@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2027-01-01T13:43:29.299Z",
-  "totalPapers": 63033,
+  "generatedAt": "2027-01-02T12:19:07.864Z",
+  "totalPapers": 63032,
   "yearStart": 2023,
   "yearEnd": 2027,
   "changes": [
     {
+      "venue": "emnlp-2026",
+      "name": "EMNLP 2026",
+      "type": "refreshed",
+      "before": 5182,
+      "after": 5182
+    },
+    {
       "venue": "iclr-2026",
       "name": "ICLR 2026",
       "type": "updated",
-      "before": 5340,
-      "after": 5339
-    },
-    {
-      "venue": "icml-2026",
-      "name": "ICML 2026",
-      "type": "updated",
-      "before": 6329,
-      "after": 6328
+      "before": 5339,
+      "after": 5338
     }
   ],
   "fullDataShards": [
@@ -321,12 +321,12 @@
       "source": "Conference site",
       "url": "https://iclr.cc/virtual/2026/papers.html",
       "status": "ok",
-      "papers": 5339,
+      "papers": 5338,
       "listed": 5468,
       "excludedTracks": {
         "blog": 59,
         "journal": 57,
-        "other": 13
+        "other": 14
       }
     },
     {
@@ -378,9 +378,9 @@
       "papers": 6328,
       "listed": 6628,
       "excludedTracks": {
-        "position": 214,
+        "position": 213,
         "journal": 74,
-        "other": 12
+        "other": 13
       }
     }
   ],

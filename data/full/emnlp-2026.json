@@ -12050,7 +12050,7 @@
     "id": "2026.findings-emnlp.706",
     "title": "ConTExT: Temporal Knowledge Graph Question Answering via Contractive Dual-Space Subgraph Search",
     "authors": [
-      "Xu Quan",
+      "Quan Xu",
       "Yanting Yin",
       "Shiying Li",
       "Wensheng Zhang"
@@ -24543,7 +24543,7 @@
       "Michael Backes",
       "Yang Zhang"
     ],
-    "abstract": "Despite undergoing safety training to align with human values, large language models (LLMs) remain vulnerable to jailbreak attacks that circumvent built-in safeguards and elicit malicious behaviors given by the adversary. Existing defenses are mostly static and fail to adapt to new or unknown attack strategies, providing limited resilience. To address these, we propose a multi-agent defense framework, GuardrailAgent, that offers adaptive, end-to-end protection. The system autonomously gathers and summarizes attack characteristics into a continuously updated knowledge base that supports both input- and output-side detection. A feedback module integrates misclassified cases for iterative improvement at minimal cost. Tested on over ten representative jailbreaks, the framework achieved a 93.1% input-side detection rate, 93.9% overall detection, and a 94.7% F1 score, while rapidly adapting to unseen attacks. These results demonstrate GuardrailAgent’s outstanding capability to maintain LLM safety in the face of evolving jailbreak tactics.",
+    "abstract": "Despite undergoing safety training to align with human values, large language models (LLMs) remain vulnerable to jailbreak attacks that circumvent built-in safeguards and elicit malicious behaviors given by the adversary. Existing defenses are mostly static and fail to adapt to new or unknown attack strategies, providing limited resilience. To address these, we propose a multi-agent defense framework, GuardrailAgent, that offers adaptive, end-to-end protection. The system autonomously gathers and summarizes attack characteristics into a continuously updated knowledge base that supports both input- and output-side detection. A feedback module integrates misclassified cases for iterative improvement at minimal cost. Tested on over ten representative jailbreaks, the framework achieved a 93.1% input-side detection rate, 93.9% overall detection, and a 95.8% F1 score, while rapidly adapting to unseen attacks. These results demonstrate GuardrailAgent’s outstanding capability to maintain LLM safety in the face of evolving jailbreak tactics.",
     "year": 2026,
     "conference": "emnlp",
     "conferenceName": "EMNLP",
@@ -52553,7 +52553,7 @@
       "Yunzhi Yao",
       "Xuehai Wang",
       "Jin Shang",
-      "Huajun Chen",
+      "Gong Yu",
       "Ningyu Zhang"
     ],
     "abstract": "As LLM agents are deployed in long-horizon sessions, context accumulation drives up inference costs. Existing approaches utilize text pruning or dynamic memory eviction to minimize token footprints; however, their unconstrained sequence mutations alter layouts, introducing prefix mismatches and cache invalidation. This reveals a critical trade-off between text sparsity and prompt cache continuity. To address this, we present TokenPilot, a dual-granularity context management framework. Globally, Ingestion-Aware Compaction acts as a framework harness to stabilize prompt prefixes and eliminate open-world environmental noise at the ingestion gate. Locally, Lifecycle-Aware Eviction monitors the ongoing residual utility of context segments, enforcing a conservative batch-turn schedule to offload content segments only when task relevance expires. Experiments on ‘PinchBench‘ and ‘Claw-Eval‘ under both isolated and continuous modes demonstrate that TokenPilot reduces costs by 61% and 56% in isolated mode, and 61% and 87% in continuous mode, while maintaining competitive performance compared to prior systems.",

@@ -36,7 +36,7 @@
   },
   "emnlp-2026": {
     "firstCollectedAt": "2026-10-26",
-    "lastChangedAt": "2026-12-28",
+    "lastChangedAt": "2027-01-02",
     "papers": 5182
   },
   "iclr-2023": {
@@ -56,8 +56,8 @@
   },
   "iclr-2026": {
     "firstCollectedAt": "2026-05-14",
-    "lastChangedAt": "2027-01-01",
-    "papers": 5339
+    "lastChangedAt": "2027-01-02",
+    "papers": 5338
   },
   "icml-2023": {
     "firstCollectedAt": "2026-05-14",
